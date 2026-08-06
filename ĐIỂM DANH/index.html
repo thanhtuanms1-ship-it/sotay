@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Giờ Tăng Ca</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<!-- Khối cố định phía trên -->
+<div class="fixed-header-container">
+    <div class="container">
+        <h2>BẢNG ĐIỀU KHIỂN NHẬP LIỆU</h2>
+        
+        <div class="main-layout">
+            <!-- Khu vực chức năng chính -->
+            <div class="input-area">
+                <div class="control-top-row">
+                    <div class="form-group">
+                        <label for="workDate">Chọn Ngày Làm Việc:</label>
+                        <div class="date-picker-wrapper">
+                            <input type="date" id="workDate" onchange="handleDateChange(this.value)">
+                        </div>
+                    </div>
+
+                    <div class="form-group add-emp-group">
+                        <label>Thêm Nhân Viên Mới:</label>
+                        <div class="add-emp-row">
+                            <input type="text" id="newEmpName" placeholder="Tên nhân viên">
+                            <input type="text" id="newEmpId" placeholder="Mã số (VD: M24...)">
+                            <button type="button" onclick="addEmployee()">+ Thêm</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="employee-management">
+                    <label class="list-label">Nhập Giờ Cho Ngày Đã Chọn:</label>
+                    <div id="employeeInputs" class="emp-grid-container"></div>
+                </div>
+            </div>
+
+            <!-- Khu vực đồng hồ số cỡ lớn nằm trên chữ Cày Cống Hiến -->
+            <div class="decor-area">
+                <div id="liveClockDisplay" class="large-live-clock">00:00:00</div>
+                <div id="liveDateDisplay" class="large-live-date">27/07/2026</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Khối nội dung cuộn bên dưới -->
+<div class="scrollable-content">
+    <div class="excel-table-container">
+        <div class="excel-title">GIỜ TĂNG CA</div>
+        <div style="margin-bottom: 10px;">
+            Tháng: <span id="lblMonth" class="font-bold">07</span><br>
+            Năm: <span id="lblYear" class="font-bold">2026</span>
+        </div>
+        
+        <table class="excel-table" id="attendanceTable">
+            <!-- Bảng dữ liệu tự động sinh -->
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

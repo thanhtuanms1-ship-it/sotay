@@ -1,0 +1,251 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background-color: #f3f2f1;
+    color: #323130;
+}
+
+/* --- KHỐI BẢNG ĐIỀU KHIỂN PHÍA TRÊN --- */
+.container {
+    background-color: white;
+    padding: 20px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border-top: 4px solid #107c41;
+    margin-bottom: 25px;
+}
+h2 {
+    margin-top: 0;
+    color: #107c41;
+    font-size: 15px;
+    font-weight: 600;
+    border-bottom: 1px solid #edebe9;
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+}
+
+/* Bố cục chia hai khu vực chính và trang trí */
+.main-layout {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 25px;
+}
+.input-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Hàng ngang chứa: Chọn ngày & Ô Thêm nhân viên */
+.control-top-row {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    border-bottom: 1px dashed #edebe9;
+    padding-bottom: 15px;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+.add-emp-group {
+    flex: 1;
+    min-width: 300px;
+}
+label, .list-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #484644;
+    font-size: 13px;
+}
+
+/* Khu vực lưới nhập giờ của nhân viên */
+.employee-management {
+    background: #fbfbfb;
+    border: 1px solid #edebe9;
+    padding: 12px;
+    border-radius: 4px;
+}
+
+/* Grid thông minh: Xếp 3 người mỗi cột, tự tràn sang phải không bị lộn xộn */
+.emp-grid-container {
+    display: grid;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(290px, max-content);
+    gap: 10px 25px;
+}
+
+.emp-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    padding: 6px 10px;
+    border: 1px solid #e1dfdd;
+    border-radius: 2px;
+}
+.emp-name-span {
+    width: 135px; 
+    font-weight: bold; 
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Khung nhập liệu và nút bấm điều khiển */
+input[type="date"], input[type="text"] {
+    padding: 6px 10px;
+    border: 1px solid #8a8886;
+    border-radius: 2px;
+    outline: none;
+    font-size: 13px;
+}
+input[type="date"] {
+    font-weight: 600;
+}
+input[type="text"]:focus {
+    border-color: #107c41;
+}
+.add-emp-row {
+    display: flex;
+    gap: 8px;
+}
+.add-emp-row input {
+    flex: 1;
+}
+button {
+    background-color: #107c41;
+    color: white;
+    cursor: pointer;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 2px;
+    font-weight: 600;
+    font-size: 13px;
+}
+button:hover { background-color: #0b5930; }
+button.btn-delete { background-color: #a80000; padding: 4px 8px; font-size: 11px; }
+button.btn-delete:hover { background-color: #740000; }
+
+/* --- KHU VỰC ĐỒNG HỒ SỐ TO --- */
+.decor-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 220px;
+    border-left: 2px dashed #edebe9;
+    padding: 15px 0 15px 20px;
+    background: #faf9f8;
+    border-radius: 4px;
+    align-self: stretch;
+}
+.large-live-clock {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 16px;
+    font-weight: bold;
+    color: #107c41;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.05);
+    letter-spacing: 1px;
+}
+.large-live-date {
+    font-size: 14px;
+    font-weight: 600;
+    color: #323130;
+    margin-top: 5px;
+}
+.decor-text {
+    font-size: 11px;
+    font-weight: bold;
+    color: #a19f9d;
+    margin-top: 15px;
+    letter-spacing: 3px;
+    border-top: 1px solid #edebe9;
+    padding-top: 8px;
+    width: 80%;
+    text-align: center;
+}
+
+/* --- KHỐI BẢNG LƯỚI EXCEL PHÍA DƯỚI --- */
+.scrollable-content {
+    width: 100%;
+    margin-top: 10px;
+}
+.excel-table-container {
+    background-color: white;
+    padding: 15px;
+    border: 1px solid #d2d0ce;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    max-width: 100%;
+    overflow-x: auto; /* Bảng công quá dài tự động sinh cuộn ngang */
+}
+.excel-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-family: Arial, sans-serif;
+}
+table.excel-table {
+    border-collapse: collapse;
+    width: 100%;
+    text-align: center;
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 12px;
+}
+table.excel-table th, table.excel-table td {
+    border: 1px solid #d2d0ce;
+    padding: 3px 5px;
+    height: 20px;
+    min-width: 26px;
+}
+
+/* Đóng khung viền đậm xanh lá ngăn cách các nhân viên */
+.emp-block-start { border-top: 2.5pt solid #107c41 !important; }
+.emp-block-end { border-bottom: 2.5pt solid #107c41 !important; }
+.emp-block-side { border-left: 2pt solid #107c41 !important; border-right: 2pt solid #107c41 !important; }
+
+/* Thiết lập màu sắc các hàng và ngày đặc biệt */
+.bg-header-gray { background-color: #f3f2f1; font-weight: normal; }
+.bg-sunday { background-color: #ffeb3b !important; }
+.bg-sunday-sub { background-color: #fff59d !important; }
+.bg-current-day { background-color: #c7d2fe !important; }
+
+.row-gio { background-color: #ffffff; }
+.row-hc { background-color: #fafafa; }
+.row-tc15 { background-color: #f5f5f5; }
+.row-tc185 { background-color: #eeeeee; }
+.row-cn { background-color: #fffde7; }
+
+.col-tongket-header { background-color: #ffffff; font-weight: bold; }
+.cell-tongket-data { font-weight: bold; color: #000000; }
+
+/* Thanh tiến độ công việc */
+.progress-bar-container {
+    width: 85px;
+    background-color: #e1dfdd;
+    border: 1px solid #a19f9d;
+    height: 13px;
+    display: inline-block;
+    position: relative;
+    vertical-align: middle;
+}
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(to bottom, #4f9ee3 0%, #1763a6 100%);
+    width: 0%;
+}
+
+/* Màu trạng thái chữ viết tắt đặc biệt */
+.bg-pn { background-color: #4caf50 !important; color: white !important; font-weight: bold; }
+.bg-kl { background-color: #ffeb3b !important; color: #333333 !important; font-weight: bold; }
+.bg-kp { background-color: #f44336 !important; color: white !important; font-weight: bold; }
+
+.text-left { text-align: left; }
+.font-bold { font-weight: bold; }
