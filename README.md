@@ -38,7 +38,17 @@
     .btn-primary { background: var(--primary); color: #fff; width: 100%; }
     .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); width: 100%; }
     .btn-sm { min-height: 34px; padding: 5px 10px; font-size: 12px; border-radius: 8px; width: auto; }
-    .btn-danger { background: #fee2e2; color: var(--danger); min-height: 30px; padding: 4px 10px; font-size: 12px; border-radius: 6px; width: auto; }
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      min-height: 28px;
+      padding: 4px 7px;
+      font-size: 11px;
+      border-radius: 6px;
+      width: auto;
+      white-space: nowrap;
+    }
+
 
     .field-group { width: 100%; min-width: 0; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
