@@ -286,9 +286,6 @@
           <input type="search" id="search-mc" placeholder="Tìm nhanh mã dao..." oninput="renderMatCat()">
         </div>
                <div id="list-matcat" class="cut-grid"></div>
-
-          <tbody id="list-matcat"></tbody>
-        </table>
       </div>
     </div>
 
