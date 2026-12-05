@@ -136,41 +136,30 @@
     #toast { position: fixed; top: 14px; left: 50%; transform: translate(-50%, -80px); background: #1e293b; color: #fff; padding: 9px 16px; border-radius: 24px; font-size: 13px; z-index: 200; white-space: nowrap; transition: transform 0.25s; }
     #toast.show { transform: translate(-50%, 0); }
     .admin-only { display: none; }
-            .cut-table {
-      display: table;
-      width: 100%;
-      max-width: 100%;
-      table-layout: fixed;
-      border-collapse: collapse;
-      background: var(--card);
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      font-size: 13px;
+              .cut-grid {
+      width: 100%; background: var(--card); border-radius: 12px;
+      border: 1px solid var(--border); overflow: hidden; font-size: 13px;
     }
-    .cut-table th, .cut-table td {
-      padding: 12px 6px;
-      text-align: center;
+    .cut-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px 82px;
+      align-items: center;
       border-bottom: 1px solid var(--border);
-      border-right: 1px solid #f1f5f9;
-      word-break: break-word;
     }
-    .cut-table th:last-child, .cut-table td:last-child {
-      border-right: none;
+    .cut-row.is-admin {
+      grid-template-columns: minmax(0, 1fr) 76px 76px 52px;
     }
-    .cut-table th {
-      background: #f8fafc;
-      color: #334155;
-      font-weight: 700;
-      font-size: 12px;
+    .cut-row:last-child { border-bottom: none; }
+    .cut-head { background: #f8fafc; font-weight: 700; color: #334155; font-size: 12px; }
+    .cut-cell {
+      padding: 12px 6px; text-align: center;
+      border-right: 1px solid #f1f5f9; word-break: break-word;
     }
-    .cut-table td:first-child, .cut-table th:first-child {
-      text-align: left;
-      padding-left: 14px;
-      width: 34%;
-      font-weight: 700;
-      color: var(--primary);
+    .cut-cell:last-child { border-right: none; }
+    .cut-cell.col-code {
+      text-align: left; padding-left: 14px; font-weight: 700; color: var(--primary); font-size: 14px;
     }
+
 
     .btn-ok { background: #e0f2fe; color: #0369a1; min-height: 34px; padding: 5px 12px; font-size: 13px; border-radius: 8px; width: auto; }
     .btn-ok:hover { background: var(--primary); color: #fff; }
@@ -296,15 +285,8 @@
           <span>🔍</span>
           <input type="search" id="search-mc" placeholder="Tìm nhanh mã dao..." oninput="renderMatCat()">
         </div>
-        <table class="cut-table">
-          <thead>
-            <tr>
-              <th>Mã dao</th>
-              <th>Lấy mẫu</th>
-              <th>Mặt cắt</th>
-              <th class="admin-cell" style="display: none;">Xóa</th>
-            </tr>
-          </thead>
+               <div id="list-matcat" class="cut-grid"></div>
+
           <tbody id="list-matcat"></tbody>
         </table>
       </div>
@@ -595,10 +577,19 @@
       }
     }
 
-    function renderMatCat() {
+       function renderMatCat() {
       const q = document.getElementById('search-mc').value.toLowerCase();
-      const tbody = document.getElementById('list-matcat');
-      tbody.innerHTML = ''; let count = 0;
+      const box = document.getElementById('list-matcat');
+      const rowClass = isAdmin ? 'cut-row is-admin' : 'cut-row';
+      
+      let html = `<div class="${rowClass} cut-head">
+        <div class="cut-cell col-code" style="color:#334155;font-size:12px;">Mã dao</div>
+        <div class="cut-cell">Lấy mẫu</div>
+        <div class="cut-cell">Mặt cắt</div>
+        ${isAdmin ? `<div class="cut-cell">Xóa</div>` : ''}
+      </div>`;
+
+      let count = 0;
       Object.entries(dataMatCat).reverse().forEach(([id, item]) => {
         if (`${item.madao} ${item.laymau} ${item.matcat}`.toLowerCase().includes(q)) {
           count++;
@@ -609,18 +600,24 @@
             ? `<span class="done-date">✔ ${item.matcat}</span>`
             : `<button type="button" class="btn-ok" onclick="confirmMatCat('${id}','matcat')">OK</button>`;
           const colXoa = isAdmin
-            ? `<td><button type="button" class="btn-danger" onclick="deleteMatCat('${id}','${item.madao.replace(/'/g, "\\'")}')">Xóa</button></td>`
+            ? `<div class="cut-cell"><button type="button" class="btn-danger" onclick="deleteMatCat('${id}','${item.madao.replace(/'/g, "\\'")}')">Xóa</button></div>`
             : '';
-          tbody.innerHTML += `<tr>
-            <td>${item.madao}</td>
-            <td>${colLayMau}</td>
-            <td>${colMatCat}</td>
+
+          html += `<div class="${rowClass}">
+            <div class="cut-cell col-code">${item.madao}</div>
+            <div class="cut-cell">${colLayMau}</div>
+            <div class="cut-cell">${colMatCat}</div>
             ${colXoa}
-          </tr>`;
+          </div>`;
         }
       });
-      if (!count) tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Chưa có mã dao nào trong danh sách test.</td></tr>`;
+
+      if (!count) {
+        html += `<div style="text-align:center;color:var(--muted);padding:24px 12px;">Chưa có mã dao nào trong danh sách test.</div>`;
+      }
+      box.innerHTML = html;
     }
+
 
   </script>
 </body>
