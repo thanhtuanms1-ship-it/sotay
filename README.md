@@ -265,20 +265,18 @@
       </div>
     </div>
   </div>
-  <script>
-    document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
-    let lastTouchEnd = 0;
-    document.addEventListener('touchend', function (e) {
+    <script>
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    let lastTouch = 0;
+    document.addEventListener('touchend', e => {
       const now = Date.now();
-      if (now - lastTouchEnd <= 300) e.preventDefault();
-      lastTouchEnd = now;
+      if (now - lastTouch <= 300) e.preventDefault();
+      lastTouch = now;
     }, false);
 
-    window.isAdmin = false;
-    window.currentAdminPass = "admin123";
-    window.dataDao = {};
-    window.dataLyLich = {};
-    window.dataNhatKy = {};
+    const DB_URL = "https://data-80dc8-default-rtdb.firebaseio.com";
+    let isAdmin = false, currentAdminPass = "admin123";
+    let dataDao = {}, dataLyLich = {}, dataNhatKy = {};
 
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('dao-ngay').value = today;
@@ -290,6 +288,31 @@
       setTimeout(() => t.classList.remove('show'), 2500);
     }
 
+    async function loadAllData() {
+      const statusEl = document.getElementById('db-status');
+      try {
+        const res = await fetch(`${DB_URL}/.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const all = (await res.json()) || {};
+        if (all.baotri_config && all.baotri_config.adminPassword) {
+          currentAdminPass = all.baotri_config.adminPassword;
+        }
+        dataDao = all.baotri_dao || {};
+        dataLyLich = all.baotri_lylich || {};
+        dataNhatKy = all.baotri_nhatky || {};
+
+        statusEl.textContent = "● Đã kết nối trực tuyến";
+        statusEl.style.color = "var(--success)";
+        renderDao(); renderLyLich(); renderNhatKy();
+      } catch (err) {
+        statusEl.textContent = "● Lỗi kết nối: " + err.message;
+        statusEl.style.color = "var(--danger)";
+      }
+    }
+
+    loadAllData();
+    setInterval(loadAllData, 10000);
+
     function toggleAdminBox() {
       const box = document.getElementById('admin-login-box');
       box.style.display = box.style.display === 'block' ? 'none' : 'block';
@@ -297,7 +320,7 @@
     }
 
     function verifyAdmin() {
-      if (document.getElementById('admin-pass-input').value === window.currentAdminPass) {
+      if (document.getElementById('admin-pass-input').value === currentAdminPass) {
         document.getElementById('login-error').style.display = 'none';
         enterApp(true);
       } else {
@@ -306,20 +329,20 @@
     }
 
     function enterApp(adminMode) {
-      window.isAdmin = adminMode;
+      isAdmin = adminMode;
       document.getElementById('welcome-screen').style.display = 'none';
       document.getElementById('main-app').style.display = 'block';
       const badge = document.getElementById('role-badge');
-      badge.textContent = window.isAdmin ? "Admin" : "Chỉ xem";
-      badge.className = window.isAdmin ? "badge badge-admin" : "badge badge-guest";
+      badge.textContent = isAdmin ? "Admin" : "Chỉ xem";
+      badge.className = isAdmin ? "badge badge-admin" : "badge badge-guest";
       document.querySelectorAll('.admin-only').forEach(el => {
-        el.style.display = window.isAdmin ? (el.tagName === 'BUTTON' ? 'inline-flex' : 'block') : 'none';
+        el.style.display = isAdmin ? (el.tagName === 'BUTTON' ? 'inline-flex' : 'block') : 'none';
       });
-      if (window.renderAll) window.renderAll();
+      loadAllData();
     }
 
     function logout() {
-      window.isAdmin = false;
+      isAdmin = false;
       document.getElementById('admin-pass-input').value = '';
       document.getElementById('main-app').style.display = 'none';
       document.getElementById('welcome-screen').style.display = 'flex';
@@ -334,81 +357,59 @@
     function openPassModal() { document.getElementById('pass-modal').style.display = 'flex'; }
     function closePassModal() { document.getElementById('pass-modal').style.display = 'none'; }
 
+    async function saveNewPassword() {
+      const p = document.getElementById('new-pass-input').value.trim();
+      if (p.length < 4) return showToast("Mật khẩu tối thiểu 4 ký tự!");
+      try {
+        await fetch(`${DB_URL}/baotri_config/adminPassword.json`, { method: 'PUT', body: JSON.stringify(p) });
+        currentAdminPass = p;
+        document.getElementById('new-pass-input').value = '';
+        closePassModal();
+        showToast("Đã đổi mật khẩu thành công!");
+      } catch (e) { showToast("Lỗi đổi mật khẩu!"); }
+    }
+
     function switchTab(id, btn) {
       document.querySelectorAll('.nav-item, .tab-content').forEach(e => e.classList.remove('active'));
       btn.classList.add('active'); document.getElementById(id).classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  </script>
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getDatabase, ref, set, push, remove, onValue } from "https://gstatic.com";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCQeDgA_KJj5-1XsF49Vmn_BKSm05bEQ7c",
-      authDomain: "https://firebaseapp.com",
-      databaseURL: "https://firebaseio.com",
-      projectId: "data-80dc8",
-      storageBucket: "data-80dc8.firebasestorage.app",
-      messagingSenderId: "490670255196",
-      appId: "1:490670255196:web:898c9b2a64004e22ff4a99"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    onValue(ref(db, 'baotri_config/adminPassword'), (snap) => {
-      if (snap.val()) window.currentAdminPass = snap.val();
-      document.getElementById('db-status').textContent = "● Đã đồng bộ trực tuyến";
-    });
-
-    onValue(ref(db, 'baotri_dao'), (snap) => { window.dataDao = snap.val() || {}; window.renderDao(); });
-    onValue(ref(db, 'baotri_lylich'), (snap) => { window.dataLyLich = snap.val() || {}; window.renderLyLich(); });
-    onValue(ref(db, 'baotri_nhatky'), (snap) => { window.dataNhatKy = snap.val() || {}; window.renderNhatKy(); });
-
-    window.renderAll = () => { window.renderDao(); window.renderLyLich(); window.renderNhatKy(); };
-
-    window.saveNewPassword = () => {
-      const p = document.getElementById('new-pass-input').value.trim();
-      if (p.length < 4) return showToast("Mật khẩu tối thiểu 4 ký tự!");
-      set(ref(db, 'baotri_config/adminPassword'), p).then(() => {
-        showToast("Đã đổi mật khẩu thành công!");
-        document.getElementById('new-pass-input').value = '';
-        closePassModal();
-      });
-    };
-
-    window.deleteRecord = (path, id) => {
-      if (window.isAdmin && confirm("Xóa mục dữ liệu này?")) {
-        remove(ref(db, `${path}/${id}`)).then(() => showToast("Đã xóa!"));
-      }
-    };
-
+    async function deleteRecord(path, id) {
+      if (!isAdmin || !confirm("Xóa mục dữ liệu này?")) return;
+      try {
+        await fetch(`${DB_URL}/${path}/${id}.json`, { method: 'DELETE' });
+        showToast("Đã xóa!"); loadAllData();
+      } catch (e) { showToast("Lỗi khi xóa!"); }
+    }
     // TAB 1: THAY THẾ DAO
-    window.addDao = () => {
+    async function addDao() {
       const ngay = document.getElementById('dao-ngay').value;
       const goc = document.getElementById('dao-goc').value.trim();
       const thay = document.getElementById('dao-thay').value.trim();
       const ghichu = document.getElementById('dao-ghichu').value.trim();
       if (!goc || !thay) return showToast("Nhập đủ Dao gốc và Dao thay thế!");
-      push(ref(db, 'baotri_dao'), { ngay, goc, thay, ghichu }).then(() => {
+      showToast("Đang lưu...");
+      try {
+        const res = await fetch(`${DB_URL}/baotri_dao.json`, { method: 'POST', body: JSON.stringify({ ngay, goc, thay, ghichu }) });
+        if (!res.ok) throw new Error();
         document.getElementById('dao-goc').value = '';
         document.getElementById('dao-thay').value = '';
         document.getElementById('dao-ghichu').value = '';
-        showToast("Đã lưu thông tin dao!");
-      });
-    };
+        showToast("Đã lưu thông tin dao!"); loadAllData();
+      } catch (e) { showToast("Lỗi lưu dữ liệu!"); }
+    }
 
-    window.renderDao = () => {
+    function renderDao() {
       const q = document.getElementById('search-dao').value.toLowerCase();
       const list = document.getElementById('list-dao');
       list.innerHTML = ''; let count = 0;
-      Object.entries(window.dataDao).reverse().forEach(([id, item]) => {
+      Object.entries(dataDao).reverse().forEach(([id, item]) => {
         if (`${item.ngay} ${item.goc} ${item.thay} ${item.ghichu}`.toLowerCase().includes(q)) {
           count++;
           list.innerHTML += `<div class="item-card">
             <div class="item-top"><span class="item-date">📅 ${item.ngay || ''}</span>
-            ${window.isAdmin ? `<button type="button" class="btn-danger" onclick="deleteRecord('baotri_dao','${id}')">Xóa</button>` : ''}</div>
+            ${isAdmin ? `<button type="button" class="btn-danger" onclick="deleteRecord('baotri_dao','${id}')">Xóa</button>` : ''}</div>
             <div class="item-row"><span class="item-label">Dao gốc:</span> <strong>${item.goc}</strong></div>
             <div class="item-row"><span class="item-label">Thay thế:</span> <strong style="color:var(--primary)">${item.thay}</strong></div>
             ${item.ghichu ? `<div class="item-note">📝 ${item.ghichu}</div>` : ''}
@@ -416,73 +417,80 @@
         }
       });
       if (!count) list.innerHTML = `<div class="empty-state">Chưa có dữ liệu thay thế dao.</div>`;
-    };
+    }
 
     // TAB 2: LÝ LỊCH THIẾT BỊ
-    window.addLyLich = () => {
+    async function addLyLich() {
       const ma = document.getElementById('ll-ma').value.trim();
       const linhkien = document.getElementById('ll-linhkien').value.trim();
       const ngay = document.getElementById('ll-ngay').value;
       const ghichu = document.getElementById('ll-ghichu').value.trim();
       if (!ma || !linhkien) return showToast("Nhập đủ Mã thiết bị và Linh kiện!");
-      push(ref(db, 'baotri_lylich'), { ma, linhkien, ngay, ghichu }).then(() => {
+      showToast("Đang lưu...");
+      try {
+        const res = await fetch(`${DB_URL}/baotri_lylich.json`, { method: 'POST', body: JSON.stringify({ ma, linhkien, ngay, ghichu }) });
+        if (!res.ok) throw new Error();
         document.getElementById('ll-ma').value = '';
         document.getElementById('ll-linhkien').value = '';
         document.getElementById('ll-ghichu').value = '';
-        showToast("Đã lưu lý lịch thiết bị!");
-      });
-    };
+        showToast("Đã lưu lý lịch thiết bị!"); loadAllData();
+      } catch (e) { showToast("Lỗi lưu dữ liệu!"); }
+    }
 
-    window.renderLyLich = () => {
+    function renderLyLich() {
       const q = document.getElementById('search-ll').value.toLowerCase();
       const list = document.getElementById('list-lylich');
       list.innerHTML = ''; let count = 0;
-      Object.entries(window.dataLyLich).reverse().forEach(([id, item]) => {
+      Object.entries(dataLyLich).reverse().forEach(([id, item]) => {
         if (`${item.ma} ${item.linhkien} ${item.ngay} ${item.ghichu}`.toLowerCase().includes(q)) {
           count++;
           list.innerHTML += `<div class="item-card">
             <div class="item-top"><span style="font-weight:700;color:var(--primary)">⚙️ ${item.ma}</span>
             <div style="display:flex;gap:6px;align-items:center"><span class="item-date">${item.ngay || ''}</span>
-            ${window.isAdmin ? `<button type="button" class="btn-danger" onclick="deleteRecord('baotri_lylich','${id}')">Xóa</button>` : ''}</div></div>
+            ${isAdmin ? `<button type="button" class="btn-danger" onclick="deleteRecord('baotri_lylich','${id}')">Xóa</button>` : ''}</div></div>
             <div class="item-row"><span class="item-label">Linh kiện:</span> <strong>${item.linhkien}</strong></div>
             ${item.ghichu ? `<div class="item-note">📝 ${item.ghichu}</div>` : ''}
           </div>`;
         }
       });
       if (!count) list.innerHTML = `<div class="empty-state">Chưa có lý lịch thiết bị.</div>`;
-    };
+    }
 
     // TAB 3: NHẬT KÝ BẢO TRÌ
-    window.addNhatKy = () => {
+    async function addNhatKy() {
       const loai = document.getElementById('nk-loai').value.trim();
       const loi = document.getElementById('nk-loi').value.trim();
       const khacphuc = document.getElementById('nk-khacphuc').value.trim();
       if (!loai || !loi || !khacphuc) return showToast("Vui lòng điền đủ thông tin!");
-      push(ref(db, 'baotri_nhatky'), { loai, loi, khacphuc }).then(() => {
+      showToast("Đang lưu...");
+      try {
+        const res = await fetch(`${DB_URL}/baotri_nhatky.json`, { method: 'POST', body: JSON.stringify({ loai, loi, khacphuc }) });
+        if (!res.ok) throw new Error();
         document.getElementById('nk-loai').value = '';
         document.getElementById('nk-loi').value = '';
         document.getElementById('nk-khacphuc').value = '';
-        showToast("Đã lưu kinh nghiệm!");
-      });
-    };
+        showToast("Đã lưu kinh nghiệm!"); loadAllData();
+      } catch (e) { showToast("Lỗi lưu dữ liệu!"); }
+    }
 
-    window.renderNhatKy = () => {
+    function renderNhatKy() {
       const q = document.getElementById('search-nk').value.toLowerCase();
       const list = document.getElementById('list-nhatky');
       list.innerHTML = ''; let count = 0;
-      Object.entries(window.dataNhatKy).reverse().forEach(([id, item]) => {
+      Object.entries(dataNhatKy).reverse().forEach(([id, item]) => {
         if (`${item.loai} ${item.loi} ${item.khacphuc}`.toLowerCase().includes(q)) {
           count++;
           list.innerHTML += `<div class="item-card">
             <div class="item-top"><span style="font-weight:700">🏭 ${item.loai}</span>
-            ${window.isAdmin ? `<button type="button" class="btn-danger" onclick="deleteRecord('baotri_nhatky','${id}')">Xóa</button>` : ''}</div>
+            ${isAdmin ? `<button type="button" class="btn-danger" onclick="deleteRecord('baotri_nhatky','${id}')">Xóa</button>` : ''}</div>
             <div class="item-row" style="color:var(--danger);font-weight:600">⚠️ Lỗi: ${item.loi}</div>
             <div class="item-note"><strong style="color:var(--success)">✅ Khắc phục:</strong>\n${item.khacphuc}</div>
           </div>`;
         }
       });
       if (!count) list.innerHTML = `<div class="empty-state">Chưa có kinh nghiệm sửa chữa.</div>`;
-    };
+    }
   </script>
 </body>
 </html>
+
