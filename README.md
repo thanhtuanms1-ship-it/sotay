@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sổ Tay Bảo Trì</title>
+  <title> Sổ Tay Bảo Trì</title>
   <style>
     :root {
       --primary: #2563eb; --primary-dark: #1d4ed8; --primary-light: #eff6ff;
@@ -136,6 +136,14 @@
     #toast { position: fixed; top: 14px; left: 50%; transform: translate(-50%, -80px); background: #1e293b; color: #fff; padding: 9px 16px; border-radius: 24px; font-size: 13px; z-index: 200; white-space: nowrap; transition: transform 0.25s; }
     #toast.show { transform: translate(-50%, 0); }
     .admin-only { display: none; }
+        .cut-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); font-size: 13px; }
+    .cut-table th, .cut-table td { padding: 10px 6px; text-align: center; border-bottom: 1px solid var(--border); word-break: break-word; }
+    .cut-table th { background: #f8fafc; color: #334155; font-weight: 700; font-size: 12px; }
+    .cut-table td:first-child, .cut-table th:first-child { text-align: left; padding-left: 12px; font-weight: 700; color: var(--primary); }
+    .btn-ok { background: #e0f2fe; color: #0369a1; min-height: 34px; padding: 5px 12px; font-size: 13px; border-radius: 8px; width: auto; }
+    .btn-ok:hover { background: var(--primary); color: #fff; }
+    .done-date { display: inline-block; background: #dcfce7; color: #166534; padding: 4px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+
   </style>
 </head>
 <body>
@@ -150,14 +158,14 @@
       <p>Tra cứu thông số dao, lý lịch thiết bị & nhật ký sửa chữa</p>
 
       <div class="role-stack">
-        <button type="button" class="btn-outline" onclick="enterApp(false)">👁️ Vào Xem Dữ Liệu (Khách)</button>
-        <button type="button" class="btn-primary" onclick="toggleAdminBox()">🔐 Quyền Admin (Chỉnh sửa)</button>
+        <button type="button" class="btn-outline" onclick="enterApp(false)">👁️ Vào Xem Dữ Liệu</button>
+        <button type="button" class="btn-primary" onclick="toggleAdminBox()">🔐 Quyền Admin</button>
       </div>
 
       <div id="admin-login-box" class="anim-up">
         <div class="field-group">
           <label for="admin-pass-input">Mật khẩu quản trị viên:</label>
-          <input type="password" id="admin-pass-input" placeholder="Mặc định: admin123" onkeyup="if(event.key==='Enter') verifyAdmin()">
+          <input type="password" id="admin-pass-input" placeholder="Nhập mật khẩu" onkeyup="if(event.key==='Enter') verifyAdmin()">
         </div>
         <button type="button" class="btn-primary" style="margin-top: 10px;" onclick="verifyAdmin()">Xác nhận vào Admin</button>
         <p id="login-error" style="color: var(--danger); font-size: 13px; margin-top: 8px; display: none;">⚠️ Mật khẩu chưa đúng!</p>
@@ -241,6 +249,33 @@
         </div>
         <div id="list-nhatky" class="record-list"></div>
       </div>
+            <!-- TAB 4: TEST MẶT CẮT -->
+      <div id="tab-matcat" class="tab-content anim-tab">
+        <div class="form-card admin-only">
+          <div class="form-header" onclick="toggleForm('form-mc-body', this)">
+            <h3>➕ Thêm mã dao cần test</h3><span>▼</span>
+          </div>
+          <div id="form-mc-body" class="form-body">
+            <div class="field-group"><label>Mã dao</label><input type="text" id="mc-madao" placeholder="Nhập mã dao cần test..."></div>
+            <button type="button" class="btn-primary" onclick="addMatCat()">Thêm vào bảng test</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="search" id="search-mc" placeholder="Tìm nhanh mã dao..." oninput="renderMatCat()">
+        </div>
+        <table class="cut-table">
+          <thead>
+            <tr>
+              <th>Mã dao</th>
+              <th>Lấy mẫu</th>
+              <th>Mặt cắt</th>
+              <th class="admin-only">Xóa</th>
+            </tr>
+          </thead>
+          <tbody id="list-matcat"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- THANH TAB DƯỚI ĐÁY -->
@@ -248,6 +283,7 @@
       <button type="button" class="nav-item active" onclick="switchTab('tab-dao', this)"><span class="nav-icon">🔪</span><span>Thay Dao</span></button>
       <button type="button" class="nav-item" onclick="switchTab('tab-lylich', this)"><span class="nav-icon">⚙️</span><span>Lý Lịch Máy</span></button>
       <button type="button" class="nav-item" onclick="switchTab('tab-nhatky', this)"><span class="nav-icon">📓</span><span>Nhật Ký</span></button>
+      <button type="button" class="nav-item" onclick="switchTab('tab-matcat', this)"><span class="nav-icon">📐</span><span>Mặt Cắt</span></button>
     </nav>
   </div>
 
@@ -276,7 +312,7 @@
 
     const DB_URL = "https://data-80dc8-default-rtdb.firebaseio.com";
     let isAdmin = false, currentAdminPass = "admin123";
-    let dataDao = {}, dataLyLich = {}, dataNhatKy = {};
+    let dataDao = {}, dataLyLich = {}, dataNhatKy = {}, dataMatCat = {};
 
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('dao-ngay').value = today;
@@ -300,10 +336,11 @@
         dataDao = all.baotri_dao || {};
         dataLyLich = all.baotri_lylich || {};
         dataNhatKy = all.baotri_nhatky || {};
+        dataMatCat = all.baotri_matcat || {};
 
         statusEl.textContent = "● Đã kết nối trực tuyến";
         statusEl.style.color = "var(--success)";
-        renderDao(); renderLyLich(); renderNhatKy();
+        renderDao(); renderLyLich(); renderNhatKy(); renderMatCat();
       } catch (err) {
         statusEl.textContent = "● Lỗi kết nối: " + err.message;
         statusEl.style.color = "var(--danger)";
@@ -490,6 +527,68 @@
       });
       if (!count) list.innerHTML = `<div class="empty-state">Chưa có kinh nghiệm sửa chữa.</div>`;
     }
+        // TAB 4: TEST MẶT CẮT
+    async function addMatCat() {
+      const madao = document.getElementById('mc-madao').value.trim();
+      if (!madao) return showToast("Vui lòng nhập mã dao!");
+      showToast("Đang thêm...");
+      try {
+        const res = await fetch(`${DB_URL}/baotri_matcat.json`, {
+          method: 'POST', body: JSON.stringify({ madao, laymau: "", matcat: "" })
+        });
+        if (!res.ok) throw new Error();
+        document.getElementById('mc-madao').value = '';
+        showToast("Đã thêm mã dao!"); loadAllData();
+      } catch (e) { showToast("Lỗi thêm dữ liệu!"); }
+    }
+
+    async function confirmMatCat(id, field) {
+      const now = new Date();
+      const dateStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+      showToast("Đang xác nhận...");
+      try {
+        const res = await fetch(`${DB_URL}/baotri_matcat/${id}/${field}.json`, {
+          method: 'PUT', body: JSON.stringify(dateStr)
+        });
+        if (!res.ok) throw new Error();
+        showToast("Đã ghi nhận ngày: " + dateStr); loadAllData();
+      } catch (e) { showToast("Lỗi xác nhận!"); }
+    }
+
+    function deleteMatCat(id, madao) {
+      if (!isAdmin) return;
+      if (confirm(`⚠️ CẢNH BÁO: Bạn có chắc chắn muốn xóa mã dao "${madao}" khỏi bảng Test Mặt Cắt không?`)) {
+        deleteRecord('baotri_matcat', id);
+      }
+    }
+
+    function renderMatCat() {
+      const q = document.getElementById('search-mc').value.toLowerCase();
+      const tbody = document.getElementById('list-matcat');
+      tbody.innerHTML = ''; let count = 0;
+      Object.entries(dataMatCat).reverse().forEach(([id, item]) => {
+        if (`${item.madao} ${item.laymau} ${item.matcat}`.toLowerCase().includes(q)) {
+          count++;
+          const colLayMau = item.laymau
+            ? `<span class="done-date">✔ ${item.laymau}</span>`
+            : `<button type="button" class="btn-ok" onclick="confirmMatCat('${id}','laymau')">OK</button>`;
+          const colMatCat = item.matcat
+            ? `<span class="done-date">✔ ${item.matcat}</span>`
+            : `<button type="button" class="btn-ok" onclick="confirmMatCat('${id}','matcat')">OK</button>`;
+          const colXoa = isAdmin
+            ? `<td><button type="button" class="btn-danger" onclick="deleteMatCat('${id}','${item.madao.replace(/'/g, "\\'")}')">Xóa</button></td>`
+            : '';
+          tbody.innerHTML += `<tr>
+            <td>${item.madao}</td>
+            <td>${colLayMau}</td>
+            <td>${colMatCat}</td>
+            ${colXoa}
+          </tr>`;
+        }
+      });
+      if (!count) tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">Chưa có mã dao nào trong danh sách test.</td></tr>`;
+    }
+
   </script>
 </body>
 </html>
