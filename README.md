@@ -398,19 +398,32 @@
       }
     }
 
-    function enterApp(adminMode) {
+        function enterApp(adminMode) {
       isAdmin = adminMode;
       document.getElementById('welcome-screen').style.display = 'none';
       document.getElementById('main-app').style.display = 'block';
+
       const badge = document.getElementById('role-badge');
       badge.textContent = isAdmin ? "Admin" : "Chỉ xem";
       badge.className = isAdmin ? "badge badge-admin" : "badge badge-guest";
-      document.querySelectorAll('.admin-cell').forEach(el => {
-      el.style.display = isAdmin ? 'table-cell' : 'none';
+
+      // Bật/tắt toàn bộ nút và khung nhập liệu Admin trên cả 4 tab
+      document.querySelectorAll('.admin-only').forEach(el => {
+        if (isAdmin) {
+          el.style.display = (el.tagName === 'BUTTON') ? 'inline-flex' : 'block';
+        } else {
+          el.style.display = 'none';
+        }
       });
+
+      // Tự động mở sẵn thân form nhập liệu bên trong các khung Admin
+      if (isAdmin) {
+        document.querySelectorAll('.form-body').forEach(b => b.style.display = 'flex');
+      }
 
       loadAllData();
     }
+
 
     function logout() {
       isAdmin = false;
