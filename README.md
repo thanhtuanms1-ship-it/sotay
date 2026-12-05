@@ -203,6 +203,7 @@
       </div>
       <div class="header-actions">
         <span id="role-badge" class="badge badge-guest">Chỉ xem</span>
+        <button type="button" class="btn-outline btn-sm admin-only" onclick="backupData()">💾 Sao lưu</button>
         <button type="button" class="btn-outline btn-sm admin-only" onclick="openPassModal()">🔑 Đổi MK</button>
         <button type="button" class="btn-outline btn-sm" onclick="logout()">Thoát</button>
       </div>
@@ -613,6 +614,30 @@
         html += `<div style="text-align:center;color:var(--muted);padding:24px 12px;">Chưa có mã dao nào trong danh sách test.</div>`;
       }
       box.innerHTML = html;
+    }
+    // Tải file sao lưu toàn bộ dữ liệu về máy
+    async function backupData() {
+      showToast("Đang tạo file sao lưu...");
+      try {
+        const res = await fetch(`${DB_URL}/.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const now = new Date();
+        const dateStr = `${String(now.getDate()).padStart(2,'0')}-${String(now.getMonth()+1).padStart(2,'0')}-${now.getFullYear()}`;
+        
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `SaoLuu_BaoTri_${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Đã tải file sao lưu về máy!");
+      } catch (e) {
+        showToast("Lỗi khi tạo file sao lưu!");
+      }
     }
 
 
