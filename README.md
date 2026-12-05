@@ -136,10 +136,42 @@
     #toast { position: fixed; top: 14px; left: 50%; transform: translate(-50%, -80px); background: #1e293b; color: #fff; padding: 9px 16px; border-radius: 24px; font-size: 13px; z-index: 200; white-space: nowrap; transition: transform 0.25s; }
     #toast.show { transform: translate(-50%, 0); }
     .admin-only { display: none; }
-        .cut-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); font-size: 13px; }
-    .cut-table th, .cut-table td { padding: 10px 6px; text-align: center; border-bottom: 1px solid var(--border); word-break: break-word; }
-    .cut-table th { background: #f8fafc; color: #334155; font-weight: 700; font-size: 12px; }
-    .cut-table td:first-child, .cut-table th:first-child { text-align: left; padding-left: 12px; font-weight: 700; color: var(--primary); }
+            .cut-table {
+      display: table;
+      width: 100%;
+      max-width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .cut-table th, .cut-table td {
+      padding: 12px 6px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #f1f5f9;
+      word-break: break-word;
+    }
+    .cut-table th:last-child, .cut-table td:last-child {
+      border-right: none;
+    }
+    .cut-table th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .cut-table td:first-child, .cut-table th:first-child {
+      text-align: left;
+      padding-left: 14px;
+      width: 34%;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
     .btn-ok { background: #e0f2fe; color: #0369a1; min-height: 34px; padding: 5px 12px; font-size: 13px; border-radius: 8px; width: auto; }
     .btn-ok:hover { background: var(--primary); color: #fff; }
     .done-date { display: inline-block; background: #dcfce7; color: #166534; padding: 4px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
