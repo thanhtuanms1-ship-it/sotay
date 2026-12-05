@@ -302,7 +302,7 @@
               <th>Mã dao</th>
               <th>Lấy mẫu</th>
               <th>Mặt cắt</th>
-              <th class="admin-only">Xóa</th>
+              <th class="admin-cell" style="display: none;">Xóa</th>
             </tr>
           </thead>
           <tbody id="list-matcat"></tbody>
@@ -404,9 +404,10 @@
       const badge = document.getElementById('role-badge');
       badge.textContent = isAdmin ? "Admin" : "Chỉ xem";
       badge.className = isAdmin ? "badge badge-admin" : "badge badge-guest";
-      document.querySelectorAll('.admin-only').forEach(el => {
-        el.style.display = isAdmin ? (el.tagName === 'BUTTON' ? 'inline-flex' : 'block') : 'none';
+      document.querySelectorAll('.admin-cell').forEach(el => {
+      el.style.display = isAdmin ? 'table-cell' : 'none';
       });
+
       loadAllData();
     }
 
