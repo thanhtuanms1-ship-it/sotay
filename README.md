@@ -1,1 +1,410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sổ Tay Bảo Trì</title>
+  <style>
+    :root {
+      --primary: #2563eb; --primary-dark: #1d4ed8; --primary-light: #eff6ff;
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --danger: #ef4444; --success: #10b981;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideTab { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+    .anim-up { animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-tab { animation: slideTab 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    button { cursor: pointer; border: none; border-radius: 12px; min-height: 46px; padding: 12px 16px; font-weight: 600; font-size: 15px; transition: transform 0.15s, background 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    button:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; box-shadow: 0 4px 12px rgba(37,99,235,0.2); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); width: 100%; }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; border-radius: 8px; width: auto; }
+    .btn-danger { background: #fee2e2; color: var(--danger); min-height: 32px; padding: 4px 10px; font-size: 12px; border-radius: 8px; width: auto; }
+
+    input, textarea { width: 100%; min-height: 46px; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 16px; background: #fff; color: var(--text); }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+
+    #welcome-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(160deg, #dbeafe 0%, #f1f5f9 60%); }
+    .welcome-card { background: var(--card); padding: 32px 24px; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 12px 30px rgba(15,23,42,0.07); text-align: center; }
+    .app-icon { width: 60px; height: 60px; background: var(--primary-light); color: var(--primary); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 14px; }
+    .welcome-card h1 { font-size: 22px; margin-bottom: 6px; }
+    .welcome-card p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .role-stack { display: flex; flex-direction: column; gap: 12px; }
+    #admin-login-box { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); text-align: left; }
+
+    #main-app { display: none; max-width: 640px; margin: 0 auto; padding-bottom: calc(84px + var(--safe-bottom)); }
+    header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    header h2 { font-size: 17px; }
+    .sync-dot { font-size: 11px; color: var(--success); font-weight: 500; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .badge { padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .badge-admin { background: #dcfce7; color: #166534; }
+    .badge-guest { background: #e2e8f0; color: #475569; }
+
+    .container { padding: 14px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .form-card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .form-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .form-header h3 { font-size: 15px; color: var(--primary); }
+    .form-body { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    .search-box { position: relative; margin-bottom: 14px; }
+    .search-box input { padding-left: 40px; border-radius: 14px; }
+    .search-box span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+    .record-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-card { background: var(--card); border-radius: 14px; padding: 14px 16px; border: 1px solid var(--border); }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .item-date { font-size: 12px; color: var(--muted); background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+    .item-row { font-size: 14px; margin-bottom: 5px; line-height: 1.4; }
+    .item-label { color: var(--muted); font-size: 13px; }
+    .item-note { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 13px; color: #475569; white-space: pre-line; }
+    .empty-state { text-align: center; padding: 30px 16px; color: var(--muted); font-size: 14px; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; padding: 6px 8px calc(6px + var(--safe-bottom)); }
+    .nav-item { flex: 1; background: transparent; color: var(--muted); flex-direction: column; gap: 2px; min-height: 50px; padding: 4px; border-radius: 10px; font-size: 11px; }
+    .nav-item .nav-icon { font-size: 20px; }
+    .nav-item.active { color: var(--primary); background: var(--primary-light); }
+
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); align-items: flex-end; justify-content: center; z-index: 100; }
+    .modal-sheet { background: #fff; width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; padding: 24px 20px calc(24px + var(--safe-bottom)); }
+    #toast { position: fixed; top: 16px; left: 50%; transform: translate(-50%, -80px); background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 30px; font-size: 14px; z-index: 200; white-space: nowrap; transition: transform 0.3s; }
+    #toast.show { transform: translate(-50%, 0); }
+    .admin-only { display: none; }
+  </style>
+</head>
+<body>
+
+  <div id="toast">Thông báo</div>
+
+  <!-- MÀN HÌNH CHỌN QUYỀN -->
+  <div id="welcome-screen">
+    <div class="welcome-card anim-up">
+      <div class="app-icon">🔧</div>
+      <h1>Sổ Tay Bảo Trì</h1>
+      <p>Tra cứu thông số dao, lý lịch thiết bị & nhật ký sửa chữa trực tuyến</p>
+
+      <div class="role-stack">
+        <button class="btn-outline" onclick="enterApp(false)">👁️ Vào Xem Dữ Liệu (Khách)</button>
+        <button class="btn-primary" onclick="toggleAdminBox()">🔐 Quyền Admin (Chỉnh sửa)</button>
+      </div>
+
+      <div id="admin-login-box" class="anim-up">
+        <label for="admin-pass-input">Mật khẩu quản trị viên:</label>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
+          <input type="password" id="admin-pass-input" placeholder="Mật khẩu (mặc định: admin123)" onkeyup="if(event.key==='Enter') verifyAdmin()">
+          <button class="btn-primary" onclick="verifyAdmin()">Xác nhận vào Admin</button>
+        </div>
+        <p id="login-error" style="color: var(--danger); font-size: 13px; margin-top: 8px; display: none;">⚠️ Mật khẩu chưa đúng, vui lòng thử lại!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIAO DIỆN CHÍNH -->
+  <div id="main-app">
+    <header>
+      <div>
+        <h2>Sổ Tay Bảo Trì</h2>
+        <div class="sync-dot" id="db-status">● Đang kết nối máy chủ...</div>
+      </div>
+      <div class="header-actions">
+        <span id="role-badge" class="badge badge-guest">Chỉ xem</span>
+        <button class="btn-outline btn-sm admin-only" onclick="openPassModal()">🔑 Đổi MK</button>
+        <button class="btn-outline btn-sm" onclick="logout()">Thoát</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- TAB 1: THAY THẾ DAO -->
+      <div id="tab-dao" class="tab-content active anim-tab">
+        <div class="form-card admin-only">
+          <div class="form-header" onclick="toggleForm('form-dao-body', this)">
+            <h3>➕ Thêm thông tin thay dao</h3><span>▼</span>
+          </div>
+          <div id="form-dao-body" class="form-body">
+            <div><label>Ngày thay</label><input type="date" id="dao-ngay"></div>
+            <div><label>Dao gốc</label><input type="text" id="dao-goc" placeholder="Nhập mã hoặc tên dao gốc..."></div>
+            <div><label>Dao thay thế</label><input type="text" id="dao-thay" placeholder="Nhập mã dao thay thế..."></div>
+            <div><label>Ghi chú mô tả</label><input type="text" id="dao-ghichu" placeholder="Thông số kỹ thuật, lưu ý..."></div>
+            <button class="btn-primary" onclick="addDao()">Lưu thông tin dao</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="search" id="search-dao" placeholder="Tìm dao gốc, dao thay thế, ghi chú..." oninput="renderDao()">
+        </div>
+        <div id="list-dao" class="record-list"></div>
+      </div>
+
+      <!-- TAB 2: LÝ LỊCH THIẾT BỊ -->
+      <div id="tab-lylich" class="tab-content anim-tab">
+        <div class="form-card admin-only">
+          <div class="form-header" onclick="toggleForm('form-ll-body', this)">
+            <h3>➕ Cập nhật lý lịch thiết bị</h3><span>▼</span>
+          </div>
+          <div id="form-ll-body" class="form-body">
+            <div><label>Mã thiết bị</label><input type="text" id="ll-ma" placeholder="VD: MAY-CAT-01"></div>
+            <div><label>Tên linh kiện điều chỉnh</label><input type="text" id="ll-linhkien" placeholder="VD: Cảm biến hành trình, Bạc đạn..."></div>
+            <div><label>Ngày điều chỉnh</label><input type="date" id="ll-ngay"></div>
+            <div><label>Ghi chú</label><input type="text" id="ll-ghichu" placeholder="Nội dung đã căn chỉnh hoặc thay mới..."></div>
+            <button class="btn-primary" onclick="addLyLich()">Lưu lý lịch thiết bị</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="search" id="search-ll" placeholder="Tìm mã thiết bị, tên linh kiện..." oninput="renderLyLich()">
+        </div>
+        <div id="list-lylich" class="record-list"></div>
+      </div>
+
+      <!-- TAB 3: NHẬT KÝ BẢO TRÌ -->
+      <div id="tab-nhatky" class="tab-content anim-tab">
+        <div class="form-card admin-only">
+          <div class="form-header" onclick="toggleForm('form-nk-body', this)">
+            <h3>➕ Ghi kinh nghiệm sửa chữa</h3><span>▼</span>
+          </div>
+          <div id="form-nk-body" class="form-body">
+            <div><label>Loại thiết bị</label><input type="text" id="nk-loai" placeholder="VD: Máy ép thủy lực / Biến tần"></div>
+            <div><label>Hiện tượng lỗi</label><input type="text" id="nk-loi" placeholder="VD: Mất áp suất, báo lỗi OL2..."></div>
+            <div><label>Cách khắc phục</label><textarea id="nk-khacphuc" rows="3" placeholder="Ghi lại các bước kiểm tra và xử lý thành công..."></textarea></div>
+            <button class="btn-primary" onclick="addNhatKy()">Lưu kinh nghiệm</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="search" id="search-nk" placeholder="Tìm loại thiết bị, lỗi, cách khắc phục..." oninput="renderNhatKy()">
+        </div>
+        <div id="list-nhatky" class="record-list"></div>
+      </div>
+    </div>
+
+    <!-- THANH TAB DƯỚI ĐÁY -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab('tab-dao', this)"><span class="nav-icon">🔪</span><span>Thay Dao</span></button>
+      <button class="nav-item" onclick="switchTab('tab-lylich', this)"><span class="nav-icon">⚙️</span><span>Lý Lịch Máy</span></button>
+      <button class="nav-item" onclick="switchTab('tab-nhatky', this)"><span class="nav-icon">📓</span><span>Nhật Ký</span></button>
+    </nav>
+  </div>
+
+  <!-- HỘP THOẠI ĐỔI MẬT KHẨU -->
+  <div id="pass-modal" class="modal-overlay" onclick="if(event.target===this) closePassModal()">
+    <div class="modal-sheet anim-up">
+      <h3 style="margin-bottom: 14px; font-size: 18px;">Đổi Mật Khẩu Admin</h3>
+      <div style="margin-bottom: 16px;">
+        <label>Mật khẩu mới (tối thiểu 4 ký tự):</label>
+        <input type="password" id="new-pass-input" placeholder="Nhập mật khẩu mới...">
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-outline" onclick="closePassModal()">Hủy</button>
+        <button class="btn-primary" onclick="saveNewPassword()">Lưu mật khẩu</button>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getDatabase, ref, set, push, remove, onValue } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQeDgA_KJj5-1XsF49Vmn_BKSm05bEQ7c",
+      authDomain: "https://firebaseapp.com",
+      databaseURL: "https://firebaseio.com",
+      projectId: "data-80dc8",
+      storageBucket: "data-80dc8.firebasestorage.app",
+      messagingSenderId: "490670255196",
+      appId: "1:490670255196:web:898c9b2a64004e22ff4a99"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let isAdmin = false, currentAdminPass = "admin123";
+    let dataDao = {}, dataLyLich = {}, dataNhatKy = {};
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dao-ngay').value = today;
+    document.getElementById('ll-ngay').value = today;
+
+    onValue(ref(db, 'baotri_config/adminPassword'), (snap) => {
+      if (snap.val()) currentAdminPass = snap.val();
+      document.getElementById('db-status').textContent = "● Đã đồng bộ trực tuyến";
+    });
+    onValue(ref(db, 'baotri_dao'), (snap) => { dataDao = snap.val() || {}; window.renderDao(); });
+    onValue(ref(db, 'baotri_lylich'), (snap) => { dataLyLich = snap.val() || {}; window.renderLyLich(); });
+    onValue(ref(db, 'baotri_nhatky'), (snap) => { dataNhatKy = snap.val() || {}; window.renderNhatKy(); });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    window.toggleAdminBox = () => {
+      const box = document.getElementById('admin-login-box');
+      box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    };
+
+    window.verifyAdmin = () => {
+      if (document.getElementById('admin-pass-input').value === currentAdminPass) {
+        document.getElementById('login-error').style.display = 'none';
+        window.enterApp(true);
+      } else {
+        document.getElementById('login-error').style.display = 'block';
+      }
+    };
+
+    window.enterApp = (adminMode) => {
+      isAdmin = adminMode;
+      document.getElementById('welcome-screen').style.display = 'none';
+      document.getElementById('main-app').style.display = 'block';
+      const badge = document.getElementById('role-badge');
+      badge.textContent = isAdmin ? "Admin" : "Chỉ xem";
+      badge.className = isAdmin ? "badge badge-admin" : "badge badge-guest";
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.style.display = isAdmin ? (el.tagName === 'BUTTON' ? 'inline-flex' : 'block') : 'none';
+      });
+      window.renderDao(); window.renderLyLich(); window.renderNhatKy();
+    };
+
+    window.logout = () => {
+      isAdmin = false;
+      document.getElementById('admin-pass-input').value = '';
+      document.getElementById('main-app').style.display = 'none';
+      document.getElementById('welcome-screen').style.display = 'flex';
+    };
+
+    window.toggleForm = (id, el) => {
+      const b = document.getElementById(id), s = el.querySelector('span');
+      const hide = b.style.display === 'none';
+      b.style.display = hide ? 'flex' : 'none'; s.textContent = hide ? '▼' : '▶';
+    };
+
+    window.openPassModal = () => document.getElementById('pass-modal').style.display = 'flex';
+    window.closePassModal = () => document.getElementById('pass-modal').style.display = 'none';
+    window.saveNewPassword = () => {
+      const p = document.getElementById('new-pass-input').value.trim();
+      if (p.length < 4) return showToast("Mật khẩu tối thiểu 4 ký tự!");
+      set(ref(db, 'baotri_config/adminPassword'), p).then(() => {
+        showToast("Đã đổi mật khẩu!"); document.getElementById('new-pass-input').value = ''; window.closePassModal();
+      });
+    };
+
+    window.switchTab = (id, btn) => {
+      document.querySelectorAll('.nav-item, .tab-content').forEach(e => e.classList.remove('active'));
+      btn.classList.add('active'); document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteRecord = (path, id) => {
+      if (isAdmin && confirm("Xóa mục này?")) remove(ref(db, `${path}/${id}`)).then(() => showToast("Đã xóa!"));
+    };
+    // TAB 1: THAY THẾ DAO
+    window.addDao = () => {
+      const ngay = document.getElementById('dao-ngay').value;
+      const goc = document.getElementById('dao-goc').value.trim();
+      const thay = document.getElementById('dao-thay').value.trim();
+      const ghichu = document.getElementById('dao-ghichu').value.trim();
+      if (!goc || !thay) return showToast("Nhập đủ Dao gốc và Dao thay thế!");
+      push(ref(db, 'baotri_dao'), { ngay, goc, thay, ghichu }).then(() => {
+        document.getElementById('dao-goc').value = '';
+        document.getElementById('dao-thay').value = '';
+        document.getElementById('dao-ghichu').value = '';
+        showToast("Đã lưu thông tin dao!");
+      });
+    };
+
+    window.renderDao = () => {
+      const q = document.getElementById('search-dao').value.toLowerCase();
+      const list = document.getElementById('list-dao');
+      list.innerHTML = ''; let count = 0;
+      Object.entries(dataDao).reverse().forEach(([id, item]) => {
+        if (`${item.ngay} ${item.goc} ${item.thay} ${item.ghichu}`.toLowerCase().includes(q)) {
+          count++;
+          list.innerHTML += `<div class="item-card">
+            <div class="item-top"><span class="item-date">📅 ${item.ngay || ''}</span>
+            ${isAdmin ? `<button class="btn-danger" onclick="deleteRecord('baotri_dao','${id}')">Xóa</button>` : ''}</div>
+            <div class="item-row"><span class="item-label">Dao gốc:</span> <strong>${item.goc}</strong></div>
+            <div class="item-row"><span class="item-label">Thay thế:</span> <strong style="color:var(--primary)">${item.thay}</strong></div>
+            ${item.ghichu ? `<div class="item-note">📝 ${item.ghichu}</div>` : ''}
+          </div>`;
+        }
+      });
+      if (!count) list.innerHTML = `<div class="empty-state">Chưa có dữ liệu thay thế dao.</div>`;
+    };
+
+    // TAB 2: LÝ LỊCH THIẾT BỊ
+    window.addLyLich = () => {
+      const ma = document.getElementById('ll-ma').value.trim();
+      const linhkien = document.getElementById('ll-linhkien').value.trim();
+      const ngay = document.getElementById('ll-ngay').value;
+      const ghichu = document.getElementById('ll-ghichu').value.trim();
+      if (!ma || !linhkien) return showToast("Nhập đủ Mã thiết bị và Linh kiện!");
+      push(ref(db, 'baotri_lylich'), { ma, linhkien, ngay, ghichu }).then(() => {
+        document.getElementById('ll-ma').value = '';
+        document.getElementById('ll-linhkien').value = '';
+        document.getElementById('ll-ghichu').value = '';
+        showToast("Đã lưu lý lịch thiết bị!");
+      });
+    };
+
+    window.renderLyLich = () => {
+      const q = document.getElementById('search-ll').value.toLowerCase();
+      const list = document.getElementById('list-lylich');
+      list.innerHTML = ''; let count = 0;
+      Object.entries(dataLyLich).reverse().forEach(([id, item]) => {
+        if (`${item.ma} ${item.linhkien} ${item.ngay} ${item.ghichu}`.toLowerCase().includes(q)) {
+          count++;
+          list.innerHTML += `<div class="item-card">
+            <div class="item-top"><span style="font-weight:700;color:var(--primary)">⚙️ ${item.ma}</span>
+            <div style="display:flex;gap:6px;align-items:center"><span class="item-date">${item.ngay || ''}</span>
+            ${isAdmin ? `<button class="btn-danger" onclick="deleteRecord('baotri_lylich','${id}')">Xóa</button>` : ''}</div></div>
+            <div class="item-row"><span class="item-label">Linh kiện:</span> <strong>${item.linhkien}</strong></div>
+            ${item.ghichu ? `<div class="item-note">📝 ${item.ghichu}</div>` : ''}
+          </div>`;
+        }
+      });
+      if (!count) list.innerHTML = `<div class="empty-state">Chưa có lý lịch thiết bị.</div>`;
+    };
+
+    // TAB 3: NHẬT KÝ BẢO TRÌ
+    window.addNhatKy = () => {
+      const loai = document.getElementById('nk-loai').value.trim();
+      const loi = document.getElementById('nk-loi').value.trim();
+      const khacphuc = document.getElementById('nk-khacphuc').value.trim();
+      if (!loai || !loi || !khacphuc) return showToast("Vui lòng điền đủ thông tin!");
+      push(ref(db, 'baotri_nhatky'), { loai, loi, khacphuc }).then(() => {
+        document.getElementById('nk-loai').value = '';
+        document.getElementById('nk-loi').value = '';
+        document.getElementById('nk-khacphuc').value = '';
+        showToast("Đã lưu kinh nghiệm!");
+      });
+    };
+
+    window.renderNhatKy = () => {
+      const q = document.getElementById('search-nk').value.toLowerCase();
+      const list = document.getElementById('list-nhatky');
+      list.innerHTML = ''; let count = 0;
+      Object.entries(dataNhatKy).reverse().forEach(([id, item]) => {
+        if (`${item.loai} ${item.loi} ${item.khacphuc}`.toLowerCase().includes(q)) {
+          count++;
+          list.innerHTML += `<div class="item-card">
+            <div class="item-top"><span style="font-weight:700">🏭 ${item.loai}</span>
+            ${isAdmin ? `<button class="btn-danger" onclick="deleteRecord('baotri_nhatky','${id}')">Xóa</button>` : ''}</div>
+            <div class="item-row" style="color:var(--danger);font-weight:600">⚠️ Lỗi: ${item.loi}</div>
+            <div class="item-note"><strong style="color:var(--success)">✅ Khắc phục:</strong>\n${item.khacphuc}</div>
+          </div>`;
+        }
+      });
+      if (!count) list.innerHTML = `<div class="empty-state">Chưa có kinh nghiệm sửa chữa.</div>`;
+    };
+  </script>
+</body>
+</html>
 
