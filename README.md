@@ -8,79 +8,132 @@
     :root {
       --primary: #2563eb; --primary-dark: #1d4ed8; --primary-light: #eff6ff;
       --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
-      --border: #e2e8f0; --danger: #ef4444; --success: #10b981;
+      --border: #cbd5e1; --danger: #ef4444; --success: #10b981;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    html, body {
-      touch-action: pan-x pan-y;
-      -ms-touch-action: pan-x pan-y;
-      overscroll-behavior-y: contain;
+    *, *::before, *::after {
+      box-sizing: border-box; margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    html, body {
+      width: 100%; max-width: 100vw; overflow-x: hidden;
+      background: var(--bg); color: var(--text);
+      touch-action: pan-x pan-y; overscroll-behavior-y: contain;
+    }
 
-    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes slideTab { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
-    .anim-up { animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .anim-tab { animation: slideTab 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideTab { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    .anim-up { animation: slideUp 0.3s ease forwards; }
+    .anim-tab { animation: slideTab 0.25s ease forwards; }
 
-    button { cursor: pointer; border: none; border-radius: 12px; min-height: 46px; padding: 12px 16px; font-weight: 600; font-size: 15px; transition: transform 0.15s, background 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; touch-action: manipulation; }
-    button:active { transform: scale(0.96); }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; box-shadow: 0 4px 12px rgba(37,99,235,0.2); }
+    /* Ép tất cả nút và ô nhập liệu nằm gọn 100% trong khung điện thoại */
+    button {
+      cursor: pointer; border: none; border-radius: 10px; min-height: 44px;
+      padding: 10px 14px; font-weight: 600; font-size: 15px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s, background 0.2s; touch-action: manipulation;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
     .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); width: 100%; }
-    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; border-radius: 8px; width: auto; }
-    .btn-danger { background: #fee2e2; color: var(--danger); min-height: 32px; padding: 4px 10px; font-size: 12px; border-radius: 8px; width: auto; }
+    .btn-sm { min-height: 34px; padding: 5px 10px; font-size: 12px; border-radius: 8px; width: auto; }
+    .btn-danger { background: #fee2e2; color: var(--danger); min-height: 30px; padding: 4px 10px; font-size: 12px; border-radius: 6px; width: auto; }
 
-    input, textarea { width: 100%; min-height: 46px; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 16px; background: #fff; color: var(--text); }
+    .field-group { width: 100%; min-width: 0; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, textarea {
+      display: block; width: 100%; max-width: 100%; min-width: 0;
+      min-height: 44px; padding: 10px 12px;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 16px; background: #fff; color: var(--text);
+      -webkit-appearance: none; appearance: none;
+    }
+    input[type="date"] {
+      display: flex; align-items: center; height: 44px; line-height: 22px;
+    }
     input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
 
-    #welcome-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(160deg, #dbeafe 0%, #f1f5f9 60%); }
-    .welcome-card { background: var(--card); padding: 32px 24px; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 12px 30px rgba(15,23,42,0.07); text-align: center; }
-    .app-icon { width: 60px; height: 60px; background: var(--primary-light); color: var(--primary); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 14px; }
-    .welcome-card h1 { font-size: 22px; margin-bottom: 6px; }
-    .welcome-card p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
-    .role-stack { display: flex; flex-direction: column; gap: 12px; }
-    #admin-login-box { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); text-align: left; }
+    /* Màn hình chọn quyền */
+    #welcome-screen {
+      min-height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center;
+      padding: 16px; background: linear-gradient(160deg, #dbeafe 0%, #f1f5f9 60%);
+    }
+    .welcome-card {
+      background: var(--card); padding: 28px 20px; border-radius: 18px;
+      width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(15,23,42,0.08); text-align: center;
+    }
+    .app-icon {
+      width: 56px; height: 56px; background: var(--primary-light); color: var(--primary);
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      font-size: 26px; margin: 0 auto 12px;
+    }
+    .welcome-card h1 { font-size: 20px; margin-bottom: 6px; }
+    .welcome-card p { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .role-stack { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    #admin-login-box { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); text-align: left; }
 
-    #main-app { display: none; max-width: 640px; margin: 0 auto; padding-bottom: calc(84px + var(--safe-bottom)); }
-    header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    header h2 { font-size: 17px; }
+    /* Giao diện chính */
+    #main-app { display: none; width: 100%; max-width: 600px; margin: 0 auto; padding-bottom: calc(78px + var(--safe-bottom)); }
+    header {
+      position: sticky; top: 0; z-index: 40; width: 100%;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    header h2 { font-size: 16px; white-space: nowrap; }
     .sync-dot { font-size: 11px; color: var(--success); font-weight: 500; }
-    .header-actions { display: flex; align-items: center; gap: 6px; }
-    .badge { padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
     .badge-admin { background: #dcfce7; color: #166534; }
     .badge-guest { background: #e2e8f0; color: #475569; }
 
-    .container { padding: 14px; }
-    .tab-content { display: none; }
+    .container { width: 100%; padding: 12px; }
+    .tab-content { display: none; width: 100%; }
     .tab-content.active { display: block; }
-    .form-card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); }
+
+    /* Khung nhập liệu Admin gọn gàng */
+    .form-card {
+      width: 100%; background: var(--card); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px; border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
     .form-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .form-header h3 { font-size: 15px; color: var(--primary); }
-    .form-body { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .form-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; width: 100%; }
 
-    .search-box { position: relative; margin-bottom: 14px; }
-    .search-box input { padding-left: 40px; border-radius: 14px; }
-    .search-box span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    /* Thanh tìm kiếm */
+    .search-box { position: relative; width: 100%; margin-bottom: 12px; }
+    .search-box input { padding-left: 36px; border-radius: 12px; }
+    .search-box span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
 
-    .record-list { display: flex; flex-direction: column; gap: 10px; }
-    .item-card { background: var(--card); border-radius: 14px; padding: 14px 16px; border: 1px solid var(--border); }
-    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    /* Thẻ hiển thị danh sách dữ liệu */
+    .record-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .item-card {
+      width: 100%; background: var(--card); border-radius: 12px;
+      padding: 12px 14px; border: 1px solid var(--border); word-break: break-word;
+    }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #f1f5f9; }
     .item-date { font-size: 12px; color: var(--muted); background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
-    .item-row { font-size: 14px; margin-bottom: 5px; line-height: 1.4; }
+    .item-row { font-size: 14px; margin-bottom: 4px; line-height: 1.4; }
     .item-label { color: var(--muted); font-size: 13px; }
-    .item-note { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 13px; color: #475569; white-space: pre-line; }
-    .empty-state { text-align: center; padding: 30px 16px; color: var(--muted); font-size: 14px; }
+    .item-note { margin-top: 6px; padding: 8px 10px; background: #f8fafc; border-radius: 8px; font-size: 13px; color: #334155; white-space: pre-line; }
+    .empty-state { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 14px; }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; padding: 6px 8px calc(6px + var(--safe-bottom)); }
-    .nav-item { flex: 1; background: transparent; color: var(--muted); flex-direction: column; gap: 2px; min-height: 50px; padding: 4px; border-radius: 10px; font-size: 11px; }
-    .nav-item .nav-icon { font-size: 20px; }
+    /* Thanh điều hướng dưới đáy */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; width: 100%;
+      background: rgba(255,255,255,0.98); border-top: 1px solid var(--border);
+      display: flex; padding: 6px 6px calc(6px + var(--safe-bottom));
+    }
+    .nav-item { flex: 1; background: transparent; color: var(--muted); flex-direction: column; gap: 2px; min-height: 48px; padding: 4px; border-radius: 10px; font-size: 11px; }
+    .nav-item .nav-icon { font-size: 19px; }
     .nav-item.active { color: var(--primary); background: var(--primary-light); }
 
+    /* Modal Đổi MK & Toast */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); align-items: flex-end; justify-content: center; z-index: 100; }
-    .modal-sheet { background: #fff; width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; padding: 24px 20px calc(24px + var(--safe-bottom)); }
-    #toast { position: fixed; top: 16px; left: 50%; transform: translate(-50%, -80px); background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 30px; font-size: 14px; z-index: 200; white-space: nowrap; transition: transform 0.3s; }
+    .modal-sheet { background: #fff; width: 100%; max-width: 500px; border-radius: 18px 18px 0 0; padding: 20px 16px calc(20px + var(--safe-bottom)); }
+    #toast { position: fixed; top: 14px; left: 50%; transform: translate(-50%, -80px); background: #1e293b; color: #fff; padding: 9px 16px; border-radius: 24px; font-size: 13px; z-index: 200; white-space: nowrap; transition: transform 0.25s; }
     #toast.show { transform: translate(-50%, 0); }
     .admin-only { display: none; }
   </style>
@@ -94,7 +147,7 @@
     <div class="welcome-card anim-up">
       <div class="app-icon">🔧</div>
       <h1>Sổ Tay Bảo Trì</h1>
-      <p>Tra cứu thông số dao, lý lịch thiết bị & nhật ký sửa chữa trực tuyến</p>
+      <p>Tra cứu thông số dao, lý lịch thiết bị & nhật ký sửa chữa</p>
 
       <div class="role-stack">
         <button type="button" class="btn-outline" onclick="enterApp(false)">👁️ Vào Xem Dữ Liệu (Khách)</button>
@@ -102,12 +155,12 @@
       </div>
 
       <div id="admin-login-box" class="anim-up">
-        <label for="admin-pass-input">Mật khẩu quản trị viên:</label>
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
-          <input type="password" id="admin-pass-input" placeholder="Mật khẩu (mặc định: admin123)" onkeyup="if(event.key==='Enter') verifyAdmin()">
-          <button type="button" class="btn-primary" onclick="verifyAdmin()">Xác nhận vào Admin</button>
+        <div class="field-group">
+          <label for="admin-pass-input">Mật khẩu quản trị viên:</label>
+          <input type="password" id="admin-pass-input" placeholder="Mặc định: admin123" onkeyup="if(event.key==='Enter') verifyAdmin()">
         </div>
-        <p id="login-error" style="color: var(--danger); font-size: 13px; margin-top: 8px; display: none;">⚠️ Mật khẩu chưa đúng, vui lòng thử lại!</p>
+        <button type="button" class="btn-primary" style="margin-top: 10px;" onclick="verifyAdmin()">Xác nhận vào Admin</button>
+        <p id="login-error" style="color: var(--danger); font-size: 13px; margin-top: 8px; display: none;">⚠️ Mật khẩu chưa đúng!</p>
       </div>
     </div>
   </div>
@@ -115,9 +168,9 @@
   <!-- GIAO DIỆN CHÍNH -->
   <div id="main-app">
     <header>
-      <div>
+      <div style="min-width: 0;">
         <h2>Sổ Tay Bảo Trì</h2>
-        <div class="sync-dot" id="db-status">● Đang kết nối máy chủ...</div>
+        <div class="sync-dot" id="db-status">● Đang kết nối...</div>
       </div>
       <div class="header-actions">
         <span id="role-badge" class="badge badge-guest">Chỉ xem</span>
@@ -134,10 +187,10 @@
             <h3>➕ Thêm thông tin thay dao</h3><span>▼</span>
           </div>
           <div id="form-dao-body" class="form-body">
-            <div><label>Ngày thay</label><input type="date" id="dao-ngay"></div>
-            <div><label>Dao gốc</label><input type="text" id="dao-goc" placeholder="Nhập mã hoặc tên dao gốc..."></div>
-            <div><label>Dao thay thế</label><input type="text" id="dao-thay" placeholder="Nhập mã dao thay thế..."></div>
-            <div><label>Ghi chú mô tả</label><input type="text" id="dao-ghichu" placeholder="Thông số kỹ thuật, lưu ý..."></div>
+            <div class="field-group"><label>Ngày thay</label><input type="date" id="dao-ngay"></div>
+            <div class="field-group"><label>Dao gốc</label><input type="text" id="dao-goc" placeholder="Nhập mã hoặc tên dao gốc..."></div>
+            <div class="field-group"><label>Dao thay thế</label><input type="text" id="dao-thay" placeholder="Nhập mã dao thay thế..."></div>
+            <div class="field-group"><label>Ghi chú mô tả</label><input type="text" id="dao-ghichu" placeholder="Thông số kỹ thuật, lưu ý..."></div>
             <button type="button" class="btn-primary" onclick="addDao()">Lưu thông tin dao</button>
           </div>
         </div>
@@ -155,10 +208,10 @@
             <h3>➕ Cập nhật lý lịch thiết bị</h3><span>▼</span>
           </div>
           <div id="form-ll-body" class="form-body">
-            <div><label>Mã thiết bị</label><input type="text" id="ll-ma" placeholder="VD: MAY-CAT-01"></div>
-            <div><label>Tên linh kiện điều chỉnh</label><input type="text" id="ll-linhkien" placeholder="VD: Cảm biến hành trình, Bạc đạn..."></div>
-            <div><label>Ngày điều chỉnh</label><input type="date" id="ll-ngay"></div>
-            <div><label>Ghi chú</label><input type="text" id="ll-ghichu" placeholder="Nội dung đã căn chỉnh hoặc thay mới..."></div>
+            <div class="field-group"><label>Mã thiết bị</label><input type="text" id="ll-ma" placeholder="VD: MAY-CAT-01"></div>
+            <div class="field-group"><label>Tên linh kiện điều chỉnh</label><input type="text" id="ll-linhkien" placeholder="VD: Cảm biến, Bạc đạn..."></div>
+            <div class="field-group"><label>Ngày điều chỉnh</label><input type="date" id="ll-ngay"></div>
+            <div class="field-group"><label>Ghi chú</label><input type="text" id="ll-ghichu" placeholder="Nội dung đã căn chỉnh hoặc thay mới..."></div>
             <button type="button" class="btn-primary" onclick="addLyLich()">Lưu lý lịch thiết bị</button>
           </div>
         </div>
@@ -176,9 +229,9 @@
             <h3>➕ Ghi kinh nghiệm sửa chữa</h3><span>▼</span>
           </div>
           <div id="form-nk-body" class="form-body">
-            <div><label>Loại thiết bị</label><input type="text" id="nk-loai" placeholder="VD: Máy ép thủy lực / Biến tần"></div>
-            <div><label>Hiện tượng lỗi</label><input type="text" id="nk-loi" placeholder="VD: Mất áp suất, báo lỗi OL2..."></div>
-            <div><label>Cách khắc phục</label><textarea id="nk-khacphuc" rows="3" placeholder="Ghi lại các bước kiểm tra và xử lý thành công..."></textarea></div>
+            <div class="field-group"><label>Loại thiết bị</label><input type="text" id="nk-loai" placeholder="VD: Máy ép thủy lực / Biến tần"></div>
+            <div class="field-group"><label>Hiện tượng lỗi</label><input type="text" id="nk-loi" placeholder="VD: Mất áp suất, báo lỗi OL2..."></div>
+            <div class="field-group"><label>Cách khắc phục</label><textarea id="nk-khacphuc" rows="3" placeholder="Các bước kiểm tra và xử lý thành công..."></textarea></div>
             <button type="button" class="btn-primary" onclick="addNhatKy()">Lưu kinh nghiệm</button>
           </div>
         </div>
@@ -201,8 +254,8 @@
   <!-- HỘP THOẠI ĐỔI MẬT KHẨU -->
   <div id="pass-modal" class="modal-overlay" onclick="if(event.target===this) closePassModal()">
     <div class="modal-sheet anim-up">
-      <h3 style="margin-bottom: 14px; font-size: 18px;">Đổi Mật Khẩu Admin</h3>
-      <div style="margin-bottom: 16px;">
+      <h3 style="margin-bottom: 12px; font-size: 17px;">Đổi Mật Khẩu Admin</h3>
+      <div class="field-group" style="margin-bottom: 14px;">
         <label>Mật khẩu mới (tối thiểu 4 ký tự):</label>
         <input type="password" id="new-pass-input" placeholder="Nhập mật khẩu mới...">
       </div>
@@ -213,7 +266,6 @@
     </div>
   </div>
   <script>
-    // Khóa zoom bằng cử chỉ (Pinch-to-zoom & Double-tap trên iOS/Android)
     document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
     let lastTouchEnd = 0;
     document.addEventListener('touchend', function (e) {
@@ -222,7 +274,6 @@
       lastTouchEnd = now;
     }, false);
 
-    // Biến toàn cục chia sẻ giữa giao diện và Firebase
     window.isAdmin = false;
     window.currentAdminPass = "admin123";
     window.dataDao = {};
