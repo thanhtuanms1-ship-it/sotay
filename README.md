@@ -163,7 +163,18 @@
 
     .btn-ok { background: #e0f2fe; color: #0369a1; min-height: 34px; padding: 5px 12px; font-size: 13px; border-radius: 8px; width: auto; }
     .btn-ok:hover { background: var(--primary); color: #fff; }
-    .done-date { display: inline-block; background: #dcfce7; color: #166534; padding: 4px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+        .done-date {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      padding: 3px 5px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: -0.3px;
+    }
+
 
   </style>
 </head>
