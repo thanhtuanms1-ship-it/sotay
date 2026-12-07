@@ -217,16 +217,27 @@
 
   <!-- GIAO DIỆN CHÍNH -->
   <div id="main-app">
-    <header>
-      <div style="min-width: 0;">
-        <h2>Sổ Tay Bảo Trì</h2>
-        <div class="sync-dot" id="db-status">● Đang kết nối...</div>
+       <header style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+      <div style="min-width: 0; flex: 1;">
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <h2 style="font-size: 16px; white-space: nowrap;">Sổ Tay Bảo Trì</h2>
+          <span id="role-badge" class="badge badge-guest">Chỉ xem</span>
+        </div>
+        <div class="sync-dot" id="db-status" style="margin-top: 4px; white-space: nowrap;">● Đang kết nối...</div>
       </div>
-      <div class="header-actions">
-        <span id="role-badge" class="badge badge-guest">Chỉ xem</span>
-        <button type="button" class="btn-outline btn-sm admin-only" onclick="backupData()">💾 Sao lưu</button>
-        <button type="button" class="btn-outline btn-sm admin-only" onclick="openPassModal()">🔑 Đổi MK</button>
-        <button type="button" class="btn-outline btn-sm" onclick="logout()">Thoát</button>
+
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0;">
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="btn-outline btn-sm admin-only" onclick="openPassModal()">🔑 Đổi MK</button>
+          <button type="button" class="btn-outline btn-sm" onclick="logout()">Thoát</button>
+        </div>
+        <div class="admin-only" style="display: none;">
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn-outline btn-sm" onclick="backupData()">💾 Sao lưu</button>
+            <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('restore-file').click()">📂 Khôi phục</button>
+          </div>
+          <input type="file" id="restore-file" accept=".json" style="display: none;" onchange="restoreData(event)">
+        </div>
       </div>
     </header>
 
@@ -672,6 +683,33 @@
       } catch (e) {
         showToast("Lỗi khi tạo file sao lưu!");
       }
+    }
+    // Khôi phục dữ liệu từ file sao lưu .json lên Firebase
+    function restoreData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!confirm("⚠️ CẢNH BÁO: Toàn bộ dữ liệu hiện tại sẽ được thay thế bằng dữ liệu trong file sao lưu này. Bạn có chắc chắn muốn khôi phục không?")) {
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsedData = JSON.parse(e.target.result);
+          showToast("Đang khôi phục dữ liệu...");
+          const res = await fetch(`${DB_URL}/.json`, {
+            method: 'PUT',
+            body: JSON.stringify(parsedData)
+          });
+          if (!res.ok) throw new Error();
+          showToast("Khôi phục dữ liệu thành công!");
+          loadAllData();
+        } catch (err) {
+          showToast("File sao lưu không hợp lệ hoặc lỗi mạng!");
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
     }
 
 
