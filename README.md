@@ -275,19 +275,21 @@
     }, false);
 
     // Nhánh lưu trữ độc lập trên Firebase của bạn (không đụng chạm Sổ Tay Bảo Trì)
-    const DB_ROOT = "https://firebaseio.com";
+        // Dùng chung URL chuẩn y hệt trang Sổ Tay Bảo Trì
+    const DB_URL = "https://firebaseio.com";
+    const DB_ROOT = DB_URL + "/chamcong_hc";
+
     const today = new Date();
     const curY = today.getFullYear(), curM = today.getMonth() + 1, curD = today.getDate();
 
-    let loggedInUser = null; // Tên tài khoản đang đăng nhập
-    let viewingUser = null;  // Tên tài khoản đang xem dữ liệu (Admin có thể chuyển qua lại)
+    let loggedInUser = null;
+    let viewingUser = null;
     let isSuperAdmin = false;
-    let allUsers = {};       // Danh sách tất cả tài khoản trên Firebase
-    let userData = {};       // Dữ liệu nhân viên & chấm công của viewingUser
+    let allUsers = {};
+    let userData = {};
     let curEmpId = null;
     let isSunMap = {};
 
-    // Khởi tạo danh sách tháng
     const selM = document.getElementById('sel-m');
     for (let i = 1; i <= 12; i++) {
       const opt = document.createElement('option');
@@ -311,8 +313,7 @@
       document.getElementById('form-reg').style.display = mode === 'reg' ? 'flex' : 'none';
     }
 
-    // Kiểm tra kết nối & tải danh sách tài khoản
-       // Kiểm tra kết nối & tải danh sách tài khoản (Luôn có sẵn admin mặc định)
+    // Kiểm tra kết nối y hệt cách trang Sổ Tay Bảo Trì đang chạy ổn định
     async function syncUsers() {
       const st = document.getElementById('db-status');
       if (!allUsers.admin) {
@@ -327,7 +328,6 @@
         if (!remoteUsers.admin) {
           await fetch(`${DB_ROOT}/users/admin.json`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(allUsers.admin)
           });
         }
@@ -340,7 +340,7 @@
     }
     syncUsers();
 
-    // Xử lý Đăng Ký
+    // Xử lý Đăng Ký (Không dùng headers để tránh lỗi CORS trên điện thoại)
     async function handleRegister() {
       const u = document.getElementById('reg-user').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
       const fn = document.getElementById('reg-fullname').value.trim();
@@ -349,16 +349,15 @@
       if (!fn) return showToast("Vui lòng nhập họ tên hiển thị!");
       if (p.length < 4) return showToast("Mật khẩu tối thiểu 4 ký tự!");
 
-      showToast("Đang kết nối máy chủ...");
+      showToast("Đang tạo tài khoản...");
       const isOnline = await syncUsers();
-      if (!isOnline) return showToast("Không kết nối được Firebase! Kiểm tra mạng hoặc Rules.");
+      if (!isOnline) return showToast("Lỗi mạng, vui lòng tải lại trang!");
       if (allUsers[u]) return showToast("Tên tài khoản này đã tồn tại!");
 
       const newUserObj = { password: p, fullname: fn };
       try {
         const res = await fetch(`${DB_ROOT}/users/${u}.json`, {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newUserObj)
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -376,13 +375,14 @@
       const p = document.getElementById('login-pass').value.trim();
       if (!u || !p) return showToast("Nhập đủ tên tài khoản và mật khẩu!");
 
-      showToast("Đang kiểm tra...");
+      showToast("Đang đăng nhập...");
       await syncUsers();
       if (!allUsers[u] || allUsers[u].password !== p) {
         return showToast("Sai tên tài khoản hoặc mật khẩu!");
       }
       startSession(u);
     }
+
 
     // Bắt đầu phiên làm việc sau khi đăng nhập
     async function startSession(username) {
