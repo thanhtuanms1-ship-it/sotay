@@ -101,15 +101,50 @@
       background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
       padding: 10px; font-size: 12px; line-height: 1.6; margin-bottom: 10px;
     }
-    .table-scroll {
-      max-height: 58vh; overflow-y: auto; overflow-x: auto;
-      border: 1px solid var(--border); border-radius: 10px;
+       .table-scroll {
+      width: 100%;
+      max-width: 100%;
+      max-height: 58vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
     }
-    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
-    th, td { border: 1px solid #e2e8f0; padding: 7px 3px; text-align: center; word-break: break-word; }
-    th { position: sticky; top: 0; z-index: 10; background: #1e293b; color: #fff; font-size: 11px; }
+    .table-scroll table {
+      display: table;
+      width: 100%;
+      max-width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+    .table-scroll th, .table-scroll td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 1px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .table-scroll td:last-child, .table-scroll th:last-child {
+      white-space: normal;
+      word-break: break-word;
+      text-align: left;
+      padding-left: 5px;
+    }
+    .table-scroll th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #1e293b;
+      color: #fff;
+      font-size: 10px;
+      padding: 8px 1px;
+    }
     .sun { background: #fef08a !important; font-weight: 700; }
     .active-row { outline: 2px solid var(--primary); background: #eff6ff; }
+
 
     /* Modal & Toast */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); align-items: center; justify-content: center; z-index: 100; padding: 16px; }
