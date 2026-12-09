@@ -276,9 +276,9 @@
 
     // Nhánh lưu trữ độc lập trên Firebase của bạn (không đụng chạm Sổ Tay Bảo Trì)
         // Dùng chung URL chuẩn y hệt trang Sổ Tay Bảo Trì
-    const DB_URL = "https://firebaseio.com";
+    const PROJECT_ID = "data-80dc8-default-rtdb";
+    const DB_URL = "https://" + PROJECT_ID + ".firebaseio.com";
     const DB_ROOT = DB_URL + "/chamcong_hc";
-
     const today = new Date();
     const curY = today.getFullYear(), curM = today.getMonth() + 1, curD = today.getDate();
 
