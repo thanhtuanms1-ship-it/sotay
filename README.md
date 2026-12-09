@@ -132,19 +132,18 @@
       table-layout: fixed;
       font-size: 11px;
     }
-    .table-scroll th, .table-scroll td {
+        .table-scroll th, .table-scroll td {
       border: 1px solid #e2e8f0;
-      padding: 8px 1px;
+      padding: 7px 0;
       text-align: center;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 11px;
     }
     .table-scroll td:last-child, .table-scroll th:last-child {
       white-space: normal;
       word-break: break-word;
       text-align: left;
-      padding-left: 5px;
+      padding: 7px 4px;
     }
     .table-scroll th {
       position: sticky;
@@ -153,8 +152,9 @@
       background: #1e293b;
       color: #fff;
       font-size: 10px;
-      padding: 8px 1px;
+      padding: 8px 0;
     }
+
     .sun { background: #fef08a !important; font-weight: 700; }
     .active-row { outline: 2px solid var(--primary); background: #eff6ff; }
 
@@ -293,18 +293,19 @@
         <!-- Bảng chi tiết 31 ngày -->
         <div class="table-scroll" id="table-container">
           <table>
-            <thead>
+                       <thead>
               <tr>
-                <th style="width: 9%;">Thứ</th>
+                <th style="width: 8%;">Thứ</th>
                 <th style="width: 12%;">Ngày</th>
-                <th style="width: 11%;">Giờ</th>
+                <th style="width: 9%;">Giờ</th>
                 <th style="width: 11%;">Công</th>
-                <th style="width: 11%;">TC1.5</th>
-                <th style="width: 12%;">TC1.85</th>
-                <th style="width: 11%;">CN</th>
-                <th style="width: 23%; text-align: left; padding-left: 6px;">Ghi chú</th>
+                <th style="width: 10%;">1.5</th>
+                <th style="width: 11%;">1.85</th>
+                <th style="width: 9%;">CN</th>
+                <th style="width: 30%; text-align: left; padding-left: 5px;">Ghi chú</th>
               </tr>
             </thead>
+
             <tbody id="att-tbody"></tbody>
           </table>
         </div>
