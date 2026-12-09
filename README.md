@@ -314,49 +314,44 @@
     }
 
     // Kiểm tra kết nối y hệt cách trang Sổ Tay Bảo Trì đang chạy ổn định
+       // Gọi thẳng vào gốc /.json giống hệt 100% trang Sổ Tay Bảo Trì đang chạy ổn định
     async function syncUsers() {
       const st = document.getElementById('db-status');
       if (!allUsers.admin) {
         allUsers.admin = { password: "admin123", fullname: "Quản Trị Viên" };
       }
       try {
-        const res = await fetch(`${DB_ROOT}/users.json?t=${Date.now()}`);
+        const res = await fetch(`${DB_URL}/.json?t=${Date.now()}`);
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const remoteUsers = (await res.json()) || {};
+        const allData = (await res.json()) || {};
+        const remoteUsers = (allData.chamcong_hc && allData.chamcong_hc.users) ? allData.chamcong_hc.users : {};
         allUsers = { ...allUsers, ...remoteUsers };
-        
-        if (!remoteUsers.admin) {
-          await fetch(`${DB_ROOT}/users/admin.json`, {
-            method: 'PUT',
-            body: JSON.stringify(allUsers.admin)
-          });
-        }
+
         if (st) { st.textContent = "● Đã kết nối trực tuyến"; st.style.color = "var(--success)"; }
         return true;
       } catch (e) {
-        if (st) { st.textContent = "● Lỗi kết nối: " + e.message; st.style.color = "var(--danger)"; }
+        if (st) { st.textContent = "● Lỗi: " + e.message; st.style.color = "var(--danger)"; }
         return false;
       }
     }
     syncUsers();
 
-    // Xử lý Đăng Ký (Không dùng headers để tránh lỗi CORS trên điện thoại)
+    // Xử lý Đăng Ký
     async function handleRegister() {
       const u = document.getElementById('reg-user').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
       const fn = document.getElementById('reg-fullname').value.trim();
       const p = document.getElementById('reg-pass').value.trim();
-      if (!u || u.length < 3) return showToast("Tên tài khoản tối thiểu 3 ký tự (chữ/số)!");
+      if (!u || u.length < 3) return showToast("Tên tài khoản tối thiểu 3 ký tự!");
       if (!fn) return showToast("Vui lòng nhập họ tên hiển thị!");
       if (p.length < 4) return showToast("Mật khẩu tối thiểu 4 ký tự!");
 
       showToast("Đang tạo tài khoản...");
-      const isOnline = await syncUsers();
-      if (!isOnline) return showToast("Lỗi mạng, vui lòng tải lại trang!");
+      await syncUsers();
       if (allUsers[u]) return showToast("Tên tài khoản này đã tồn tại!");
 
       const newUserObj = { password: p, fullname: fn };
       try {
-        const res = await fetch(`${DB_ROOT}/users/${u}.json`, {
+        const res = await fetch(`${DB_URL}/chamcong_hc/users/${u}.json`, {
           method: 'PUT',
           body: JSON.stringify(newUserObj)
         });
@@ -365,9 +360,10 @@
         showToast("Đăng ký thành công!");
         startSession(u);
       } catch (e) {
-        showToast("Lỗi lưu tài khoản: " + e.message);
+        alert("Chi tiết lỗi kết nối: " + e.message + "\nURL đang gọi: " + DB_URL);
       }
     }
+
 
     // Xử lý Đăng Nhập
     async function handleLogin() {
