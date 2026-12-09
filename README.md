@@ -293,19 +293,18 @@
         <!-- Bảng chi tiết 31 ngày -->
         <div class="table-scroll" id="table-container">
           <table>
-                       <thead>
+             <thead>
               <tr>
-                <th style="width: 8%;">Thứ</th>
-                <th style="width: 12%;">Ngày</th>
-                <th style="width: 9%;">Giờ</th>
-                <th style="width: 11%;">Công</th>
-                <th style="width: 10%;">1.5</th>
-                <th style="width: 11%;">1.85</th>
-                <th style="width: 9%;">CN</th>
-                <th style="width: 30%; text-align: left; padding-left: 5px;">Ghi chú</th>
+                <th style="width: 10%; text-align: center;">Thứ</th>
+                <th style="width: 12%; text-align: center;">Ngày</th>
+                <th style="width: 9%; text-align: center;">Giờ</th>
+                <th style="width: 11%; text-align: center;">Công</th>
+                <th style="width: 10%; text-align: center;">1.5</th>
+                <th style="width: 11%; text-align: center;">1.85</th>
+                <th style="width: 9%; text-align: center;">CN</th>
+                <th style="width: 28%; text-align: center;">Ghi chú</th>
               </tr>
             </thead>
-
             <tbody id="att-tbody"></tbody>
           </table>
         </div>
