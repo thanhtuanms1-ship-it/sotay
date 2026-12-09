@@ -76,12 +76,25 @@
     .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; }
     .sync-dot { font-size: 11px; color: var(--success); font-weight: 600; margin-top: 3px; }
 
-    .container { width: 100%; max-width: 100%; padding: 12px; }
-    .box {
-      width: 100%; max-width: 100%;
-      background: var(--card); padding: 14px; border-radius: 14px;
-      border: 1px solid var(--border); margin-bottom: 12px;
+    
+        .container {
+      width: 100%;
+      max-width: 100%;
+      padding: 8px 0;
     }
+    .box {
+      width: 100%;
+      max-width: 100%;
+      background: var(--card);
+      padding: 12px 10px;
+      border-radius: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-left: none;
+      border-right: none;
+      margin-bottom: 10px;
+    }
+
 
 
     /* Thẻ nhân viên & Thẻ tài khoản Admin */
