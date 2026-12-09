@@ -469,6 +469,7 @@
     }
 
     // Giao diện Quản trị viên: Hiển thị danh sách các tài khoản để xem
+        // Giao diện Quản trị viên: Hiển thị danh sách các tài khoản & Nút xóa
     async function openAdminDashboard() {
       await syncUsers();
       document.getElementById('home-view').style.display = 'none';
@@ -482,18 +483,46 @@
 
       keys.forEach(u => {
         const info = allUsers[u];
+        const delBtn = u !== 'admin'
+          ? `<button type="button" class="btn-danger" onclick="event.stopPropagation(); adminDeleteUser('${u}')">Xóa</button>`
+          : '';
+
         listEl.innerHTML += `
           <div class="emp-card" style="cursor: pointer;" onclick="adminInspectUser('${u}')">
-            <div>
+            <div style="min-width: 0; flex: 1;">
               <div style="font-weight: 700; font-size: 15px; color: var(--primary);">
                 ${u === 'admin' ? '👑' : '👤'} ${info.fullname}
               </div>
               <div style="font-size: 12px; color: var(--muted);">Tài khoản: <b>${u}</b></div>
             </div>
-            <button type="button" class="btn-outline btn-sm">Xem lương ➔</button>
+            <div style="display: flex; gap: 6px; align-items: center; flex-shrink: 0;">
+              <button type="button" class="btn-outline btn-sm">Xem ➔</button>
+              ${delBtn}
+            </div>
           </div>`;
       });
     }
+
+    // Xóa tài khoản và toàn bộ dữ liệu chấm công của tài khoản đó trên Firebase
+    async function adminDeleteUser(targetUser) {
+      if (targetUser === 'admin') return showToast("Không thể xóa tài khoản Admin gốc!");
+      const fullName = allUsers[targetUser]?.fullname || targetUser;
+      if (!confirm(`⚠️ CẢNH BÁO: Bạn có chắc chắn muốn XÓA VĨNH VIỄN tài khoản "${fullName}" (${targetUser}) cùng toàn bộ dữ liệu chấm công của người này không?`)) {
+        return;
+      }
+
+      showToast("Đang xóa tài khoản & dữ liệu...");
+      try {
+        await fetch(`${DB_ROOT}/users/${targetUser}.json`, { method: 'DELETE' });
+        await fetch(`${DB_ROOT}/data/${targetUser}.json`, { method: 'DELETE' });
+        delete allUsers[targetUser];
+        showToast(`Đã xóa sạch tài khoản ${targetUser}!`);
+        openAdminDashboard();
+      } catch (e) {
+        showToast("Lỗi khi xóa tài khoản!");
+      }
+    }
+
 
     async function adminInspectUser(targetUser) {
       document.getElementById('admin-panel').style.display = 'none';
