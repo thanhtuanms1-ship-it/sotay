@@ -58,17 +58,31 @@
     .auth-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
 
     /* Header & Thanh trạng thái */
-    #app-screen { display: none; max-width: 900px; margin: 0 auto; padding-bottom: 30px; }
+       /* Header & Thanh trạng thái (Khóa chặt chiều ngang 100% màn hình) */
+    #app-screen {
+      display: none;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      margin: 0 auto;
+      padding-bottom: 30px;
+    }
     header {
-      position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,0.96);
-      backdrop-filter: blur(8px); padding: 10px 14px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50; width: 100%;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
     }
     .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; }
     .sync-dot { font-size: 11px; color: var(--success); font-weight: 600; margin-top: 3px; }
 
-    .container { padding: 12px; }
-    .box { background: var(--card); padding: 14px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; }
+    .container { width: 100%; max-width: 100%; padding: 12px; }
+    .box {
+      width: 100%; max-width: 100%;
+      background: var(--card); padding: 14px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+
 
     /* Thẻ nhân viên & Thẻ tài khoản Admin */
     .emp-card {
