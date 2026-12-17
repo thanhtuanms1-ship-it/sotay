@@ -396,56 +396,28 @@
         return false;
       }
     }
-    syncUsers();
-
-    // Xử lý Đăng Ký
-    async function handleRegister() {
-      const u = document.getElementById('reg-user').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
-      const fn = document.getElementById('reg-fullname').value.trim();
-      const p = document.getElementById('reg-pass').value.trim();
-      if (!u || u.length < 3) return showToast("Tên tài khoản tối thiểu 3 ký tự!");
-      if (!fn) return showToast("Vui lòng nhập họ tên hiển thị!");
-      if (p.length < 4) return showToast("Mật khẩu tối thiểu 4 ký tự!");
-
-      showToast("Đang tạo tài khoản...");
+   
+    // 1. Tự động kiểm tra ghi nhớ đăng nhập ngay khi mở trang
+    async function checkAutoLogin() {
+      const savedUser = localStorage.getItem('djm_cc_user');
+      const savedPass = localStorage.getItem('djm_cc_pass');
       await syncUsers();
-      if (allUsers[u]) return showToast("Tên tài khoản này đã tồn tại!");
 
-      const newUserObj = { password: p, fullname: fn };
-      try {
-        const res = await fetch(`${DB_URL}/chamcong_hc/users/${u}.json`, {
-          method: 'PUT',
-          body: JSON.stringify(newUserObj)
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        allUsers[u] = newUserObj;
-        showToast("Đăng ký thành công!");
-        startSession(u);
-      } catch (e) {
-        alert("Chi tiết lỗi kết nối: " + e.message + "\nURL đang gọi: " + DB_URL);
+      if (savedUser && savedPass && allUsers[savedUser] && allUsers[savedUser].password === savedPass) {
+        startSession(savedUser, true); // Vào thẳng trang không cần hiện thông báo
       }
     }
+    checkAutoLogin();
 
-
-    // Xử lý Đăng Nhập
-    async function handleLogin() {
-      const u = document.getElementById('login-user').value.trim().toLowerCase();
-      const p = document.getElementById('login-pass').value.trim();
-      if (!u || !p) return showToast("Nhập đủ tên tài khoản và mật khẩu!");
-
-      showToast("Đang đăng nhập...");
-      await syncUsers();
-      if (!allUsers[u] || allUsers[u].password !== p) {
-        return showToast("Sai tên tài khoản hoặc mật khẩu!");
-      }
-      startSession(u);
-    }
-
-
-    // Bắt đầu phiên làm việc sau khi đăng nhập
-    async function startSession(username) {
+    // 2. Bắt đầu phiên làm việc & Lưu ghi nhớ vào điện thoại
+    async function startSession(username, isAuto = false) {
       loggedInUser = username;
       isSuperAdmin = (username === 'admin');
+
+      // Lưu thông tin đăng nhập riêng trên thiết bị này
+      localStorage.setItem('djm_cc_user', username);
+      localStorage.setItem('djm_cc_pass', allUsers[username].password);
+
       document.getElementById('auth-screen').style.display = 'none';
       document.getElementById('app-screen').style.display = 'block';
 
@@ -459,17 +431,22 @@
         document.getElementById('admin-back-bar').style.display = 'none';
         await loadUserWorkData(username);
       }
+      if (isAuto) showToast(`Chào mừng ${allUsers[username].fullname} quay lại!`);
     }
 
+    // 3. Khi bấm Thoát thì xóa ghi nhớ trên thiết bị này
     function handleLogout() {
+      localStorage.removeItem('djm_cc_user');
+      localStorage.removeItem('djm_cc_pass');
+
       loggedInUser = null; viewingUser = null; isSuperAdmin = false; userData = {};
       document.getElementById('login-pass').value = '';
       document.getElementById('app-screen').style.display = 'none';
       document.getElementById('auth-screen').style.display = 'flex';
+      showToast("Đã đăng xuất!");
     }
 
-    // Giao diện Quản trị viên: Hiển thị danh sách các tài khoản để xem
-        // Giao diện Quản trị viên: Hiển thị danh sách các tài khoản & Nút xóa
+            // Giao diện Quản trị viên: Hiển thị danh sách các tài khoản & Nút xóa
     async function openAdminDashboard() {
       await syncUsers();
       document.getElementById('home-view').style.display = 'none';
