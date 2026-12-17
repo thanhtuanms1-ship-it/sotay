@@ -375,8 +375,7 @@
       document.getElementById('form-reg').style.display = mode === 'reg' ? 'flex' : 'none';
     }
 
-    // Kiểm tra kết nối y hệt cách trang Sổ Tay Bảo Trì đang chạy ổn định
-       // Gọi thẳng vào gốc /.json giống hệt 100% trang Sổ Tay Bảo Trì đang chạy ổn định
+        // 1. Kết nối & đồng bộ danh sách tài khoản
     async function syncUsers() {
       const st = document.getElementById('db-status');
       if (!allUsers.admin) {
@@ -396,25 +395,66 @@
         return false;
       }
     }
-   
-    // 1. Tự động kiểm tra ghi nhớ đăng nhập ngay khi mở trang
+
+    // 2. Tự động kiểm tra ghi nhớ đăng nhập trên điện thoại
     async function checkAutoLogin() {
       const savedUser = localStorage.getItem('djm_cc_user');
       const savedPass = localStorage.getItem('djm_cc_pass');
       await syncUsers();
 
       if (savedUser && savedPass && allUsers[savedUser] && allUsers[savedUser].password === savedPass) {
-        startSession(savedUser, true); // Vào thẳng trang không cần hiện thông báo
+        startSession(savedUser, true);
       }
     }
     checkAutoLogin();
 
-    // 2. Bắt đầu phiên làm việc & Lưu ghi nhớ vào điện thoại
+    // 3. Xử lý Đăng Ký tài khoản mới
+    async function handleRegister() {
+      const u = document.getElementById('reg-user').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const fn = document.getElementById('reg-fullname').value.trim();
+      const p = document.getElementById('reg-pass').value.trim();
+      if (!u || u.length < 3) return showToast("Tên tài khoản tối thiểu 3 ký tự!");
+      if (!fn) return showToast("Vui lòng nhập họ tên hiển thị!");
+      if (p.length < 4) return showToast("Mật khẩu tối thiểu 4 ký tự!");
+
+      showToast("Đang tạo tài khoản...");
+      await syncUsers();
+      if (allUsers[u]) return showToast("Tên tài khoản này đã tồn tại!");
+
+      const newUserObj = { password: p, fullname: fn };
+      try {
+        const res = await fetch(`${DB_ROOT}/users/${u}.json`, {
+          method: 'PUT',
+          body: JSON.stringify(newUserObj)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        allUsers[u] = newUserObj;
+        showToast("Đăng ký thành công!");
+        startSession(u);
+      } catch (e) {
+        showToast("Lỗi đăng ký: " + e.message);
+      }
+    }
+
+    // 4. Xử lý Đăng Nhập
+    async function handleLogin() {
+      const u = document.getElementById('login-user').value.trim().toLowerCase();
+      const p = document.getElementById('login-pass').value.trim();
+      if (!u || !p) return showToast("Nhập đủ tên tài khoản và mật khẩu!");
+
+      showToast("Đang đăng nhập...");
+      await syncUsers();
+      if (!allUsers[u] || allUsers[u].password !== p) {
+        return showToast("Sai tên tài khoản hoặc mật khẩu!");
+      }
+      startSession(u);
+    }
+
+    // 5. Vào phiên làm việc & Lưu ghi nhớ thiết bị
     async function startSession(username, isAuto = false) {
       loggedInUser = username;
       isSuperAdmin = (username === 'admin');
 
-      // Lưu thông tin đăng nhập riêng trên thiết bị này
       localStorage.setItem('djm_cc_user', username);
       localStorage.setItem('djm_cc_pass', allUsers[username].password);
 
@@ -434,7 +474,7 @@
       if (isAuto) showToast(`Chào mừng ${allUsers[username].fullname} quay lại!`);
     }
 
-    // 3. Khi bấm Thoát thì xóa ghi nhớ trên thiết bị này
+    // 6. Đăng xuất & Xóa ghi nhớ thiết bị
     function handleLogout() {
       localStorage.removeItem('djm_cc_user');
       localStorage.removeItem('djm_cc_pass');
@@ -445,6 +485,7 @@
       document.getElementById('auth-screen').style.display = 'flex';
       showToast("Đã đăng xuất!");
     }
+
 
             // Giao diện Quản trị viên: Hiển thị danh sách các tài khoản & Nút xóa
     async function openAdminDashboard() {
