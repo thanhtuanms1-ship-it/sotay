@@ -121,9 +121,9 @@
       border-radius: 6px;
       border-width: 1px;
     }
-    .cfg-grid {
+        .cfg-grid {
       display: grid;
-      grid-template-columns: 78px 62px 1fr 1fr;
+      grid-template-columns: 98px 56px 1.2fr 0.8fr;
       gap: 5px;
       margin-bottom: 6px;
     }
@@ -134,10 +134,11 @@
       border: 1px solid var(--border);
       margin-bottom: 6px;
       display: grid;
-      grid-template-columns: 92px 54px 1fr 52px;
+      grid-template-columns: 106px 48px 1fr 50px;
       gap: 5px;
       align-items: end;
     }
+
     .entry-box button {
       min-height: 32px;
       height: 32px;
