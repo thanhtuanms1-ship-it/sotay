@@ -107,13 +107,54 @@
     .card-actions { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; padding-top: 6px; border-top: 1px solid #f1f5f9; }
     .salary-tag { font-size: 14px; font-weight: 700; color: var(--success); }
 
-    /* Khu vực Chấm công chi tiết */
-    .cfg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
-    .entry-row { display: grid; grid-template-columns: 1fr 80px; gap: 8px; margin-bottom: 8px; }
-    .out-summary {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; font-size: 12px; line-height: 1.6; margin-bottom: 10px;
+        /* Khu vực Chấm công chi tiết (Thu gọn tối đa chuẩn mobile) */
+    #att-view label {
+      font-size: 11px;
+      margin-bottom: 2px;
+      color: var(--muted);
     }
+    #att-view input, #att-view select {
+      min-height: 32px;
+      height: 32px;
+      padding: 3px 6px;
+      font-size: 13px;
+      border-radius: 6px;
+      border-width: 1px;
+    }
+    .cfg-grid {
+      display: grid;
+      grid-template-columns: 78px 62px 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .entry-box {
+      background: #f8fafc;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      display: grid;
+      grid-template-columns: 92px 54px 1fr 52px;
+      gap: 5px;
+      align-items: end;
+    }
+    .entry-box button {
+      min-height: 32px;
+      height: 32px;
+      padding: 0 8px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    .out-summary {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+
        .table-scroll {
       width: 100%;
       max-width: 100%;
@@ -267,25 +308,22 @@
           <b id="cur-emp-name" style="color: var(--primary); font-size: 15px;"></b>
         </div>
 
-        <!-- Cấu hình Tháng, Năm, Lương CB, Trợ cấp -->
+               <!-- Hàng 1: Cấu hình Tháng, Năm, Lương CB, Trợ cấp -->
         <div class="cfg-grid">
-          <div><label>Tháng:</label><select id="sel-m" onchange="initSheet(true)"></select></div>
-          <div><label>Năm:</label><input type="number" id="inp-y" onchange="initSheet(true)"></div>
-          <div><label>Lương cơ bản:</label><input type="number" id="inp-sal" oninput="saveEmpCfg()"></div>
-          <div><label>Trợ cấp:</label><input type="number" id="inp-allow" oninput="saveEmpCfg()"></div>
+          <div><label>Tháng</label><select id="sel-m" onchange="initSheet(true)"></select></div>
+          <div><label>Năm</label><input type="number" id="inp-y" onchange="initSheet(true)"></div>
+          <div><label>Lương CB</label><input type="number" id="inp-sal" oninput="saveEmpCfg()"></div>
+          <div><label>Trợ cấp</label><input type="number" id="inp-allow" oninput="saveEmpCfg()"></div>
         </div>
 
-        <!-- Khu vực nhập giờ công trong ngày -->
-        <div style="background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px;">
-          <div class="entry-row">
-            <div><label>Chọn ngày:</label><select id="sel-day" onchange="onSelectDay()"></select></div>
-            <div><label>Tổng giờ:</label><input type="number" id="inp-hrs" value="8" step="0.5"></div>
-          </div>
-          <div style="display: flex; gap: 8px; align-items: flex-end;">
-            <div style="flex: 1;"><label>Ghi chú:</label><input type="text" id="inp-note" placeholder="Nghỉ phép, tăng ca..."></div>
-            <button type="button" class="btn-primary" style="width: auto; padding: 0 18px;" onclick="updateDay()">Lưu</button>
-          </div>
+        <!-- Hàng 2: Nhập Ngày, Giờ, Ghi chú & Nút Lưu trên cùng 1 hàng -->
+        <div class="entry-box">
+          <div><label>Ngày</label><select id="sel-day" onchange="onSelectDay()"></select></div>
+          <div><label>Giờ</label><input type="number" id="inp-hrs" value="8" step="0.5"></div>
+          <div><label>Ghi chú</label><input type="text" id="inp-note" placeholder="Nghỉ, TC..."></div>
+          <button type="button" class="btn-primary" onclick="updateDay()">Lưu</button>
         </div>
+
 
         <!-- Bảng tổng hợp kết quả lương tháng -->
         <div class="out-summary" id="out-summary"></div>
