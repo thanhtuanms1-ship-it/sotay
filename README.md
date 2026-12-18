@@ -909,15 +909,22 @@
         <div style="color:var(--success); font-size:14px; margin-top:2px;"><b>💰 Thực nhận: ${total.toLocaleString('vi-VN')} VND</b></div>
       `;
     }
-            // Bộ khôi phục & Soi chính xác cấu trúc tên nhân viên trong file cũ
+                // Bộ khôi phục chuẩn xác 100%: Lấy đầy đủ Tên (n-1, name-id-1...), Lương, Trợ cấp & Bảng công
     function importOldData(event) {
       const file = event.target.files[0];
       if (!file || !viewingUser) return;
+
+      if (!confirm("⚠️ Dữ liệu từ file sao lưu cũ sẽ được nạp vào tài khoản hiện tại và đồng bộ lên mạng. Bạn có muốn tiếp tục?")) {
+        event.target.value = '';
+        return;
+      }
 
       const reader = new FileReader();
       reader.onload = async function(e) {
         try {
           let raw = JSON.parse(e.target.result);
+
+          // 1. Tự động bóc các lớp bọc ngoài nếu có
           for (let i = 0; i < 3; i++) {
             if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
               const keys = Object.keys(raw);
@@ -928,31 +935,28 @@
             }
           }
 
-          // Bỏ qua bảng công (att) và chi tiêu (expense) để soi đúng phần tên nhân viên
-          const nonAttData = {};
-          Object.keys(raw).forEach(k => {
-            const low = k.toLowerCase();
-            if (!low.includes('att') && !low.includes('expense') && !low.includes('sp') && !low.includes('may')) {
-              nonAttData[k] = raw[k];
-            }
-          });
-
-          alert("🔍 SOI DỮ LIỆU TÊN TRONG FILE CỦA BẠN:\n" + JSON.stringify(nonAttData, null, 2).slice(0, 600));
-
           const imported = {};
           const foundIds = new Set();
 
+          // 2. Quét toàn bộ khóa của phần Chấm Công Hành Chính (n-1, s-1, a-1, att-id-1-12-2026...)
           Object.keys(raw).forEach(k => {
-            const match = k.match(/(?:^|[_-])(name|ten|nv|sal|allow|att)(?:[_-]id)?[_-](\d+)(.*)$/i);
+            // Bỏ qua các khóa của tab khác như ntv-1 (nhân viên thời vụ) hoặc djm-...
+            if (/^(ntv|pt2|djm|sp|may)/i.test(k)) return;
+
+            const match = k.match(/^(?:hc[_-])?(n|name|ten|s|sal|a|allow|att)(?:[_-]id)?[_-](\d+)(.*)$/i);
             if (match) {
-              let type = match[1].toLowerCase();
-              if (type === 'ten' || type === 'nv') type = 'name';
+              let prefix = match[1].toLowerCase();
+              if (prefix === 'n' || prefix === 'ten') prefix = 'name';
+              else if (prefix === 's') prefix = 'sal';
+              else if (prefix === 'a') prefix = 'allow';
+
               const id = Number(match[2]);
               const tail = match[3].replace(/-/g, '_');
               foundIds.add(id);
-              const cleanKey = `${type}_${id}${tail}`;
+
+              const cleanKey = `${prefix}_${id}${tail}`;
               let val = raw[k];
-              if (type === 'att' && typeof val === 'string') {
+              if (prefix === 'att' && typeof val === 'string') {
                 try { val = JSON.parse(val); } catch (_) {}
               }
               imported[cleanKey] = val;
@@ -960,11 +964,18 @@
           });
 
           imported.empIds = Array.from(foundIds).sort((a, b) => a - b);
-          if (imported.empIds.length > 0) {
-            userData = imported;
-            renderEmpList();
-            await saveUserWorkData();
+
+          if (imported.empIds.length === 0) {
+            alert("⚠️ Không tìm thấy dữ liệu Chấm Công Hành Chính trong file này!");
+            event.target.value = '';
+            return;
           }
+
+          showToast("Đang nạp & đồng bộ lên mạng...");
+          userData = imported;
+          renderEmpList();
+          await saveUserWorkData();
+          showToast(`Đã khôi phục thành công ${imported.empIds.length} nhân viên!`);
         } catch (err) {
           alert("Lỗi đọc file: " + err.message);
         }
