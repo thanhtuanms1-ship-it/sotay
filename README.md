@@ -930,8 +930,13 @@
 
           // Lọc ra tất cả các khóa KHÔNG PHẢI là bảng công (att) để xem tên nằm ở đâu
           const nonAttData = {};
+                  // Bỏ qua cả bảng công (att) và chi tiêu (expense) để soi đúng phần tên nhân viên
+          const nonAttData = {};
           Object.keys(raw).forEach(k => {
-            if (!k.toLowerCase().includes('att')) nonAttData[k] = raw[k];
+            const low = k.toLowerCase();
+            if (!low.includes('att') && !low.includes('expense') && !low.includes('sp') && !low.includes('may')) {
+              nonAttData[k] = raw[k];
+            }
           });
 
           alert("🔍 SOI DỮ LIỆU TÊN TRONG FILE CỦA BẠN:\n" + JSON.stringify(nonAttData, null, 2).slice(0, 600));
