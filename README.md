@@ -291,13 +291,18 @@
           <div style="font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 6px;" id="viewing-user-label"></div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
           <div>
             <h3 style="font-size: 15px;">Danh Sách Nhân Viên</h3>
             <span style="font-size: 12px; color: var(--muted);">Tổng thu nhập năm <b id="lbl-year">2026</b></span>
           </div>
-          <button type="button" class="btn-success btn-sm" onclick="addEmp()">+ Thêm NV</button>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('import-old-file').click()">📥 Nạp file cũ</button>
+            <input type="file" id="import-old-file" accept=".json" style="display: none;" onchange="importOldData(event)">
+            <button type="button" class="btn-success btn-sm" onclick="addEmp()">+ Thêm NV</button>
+          </div>
         </div>
+
 
         <div id="emp-list"></div>
       </div>
@@ -904,6 +909,63 @@
         <div style="color:var(--success); font-size:14px; margin-top:2px;"><b>💰 Thực nhận: ${total.toLocaleString('vi-VN')} VND</b></div>
       `;
     }
+           // Nạp dữ liệu chuẩn xác từ file sao lưu trang cũ (tự động bóc lớp djm_backup & tiền tố hc_)
+    function importOldData(event) {
+      const file = event.target.files[0];
+      if (!file || !viewingUser) return;
+
+      if (!confirm("⚠️ Dữ liệu từ file sao lưu cũ sẽ được nạp vào tài khoản hiện tại và đồng bộ lên mạng. Bạn có muốn tiếp tục?")) {
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          let raw = JSON.parse(e.target.result);
+
+          // 1. Tự động bóc lớp vỏ "djm_backup" của trang cũ nếu có
+          if (raw && raw.djm_backup) {
+            raw = typeof raw.djm_backup === 'string' ? JSON.parse(raw.djm_backup) : raw.djm_backup;
+          }
+
+          const imported = {};
+
+          // 2. Lấy danh sách ID nhân viên (hỗ trợ cả "hc_empIds" lẫn "empIds")
+          let ids = raw.hc_empIds || raw.empIds;
+          if (typeof ids === 'string') ids = JSON.parse(ids);
+          if (Array.isArray(ids)) imported.empIds = ids;
+
+          // 3. Quét toàn bộ dữ liệu của từng nhân viên và cắt bỏ tiền tố "hc_"
+          Object.keys(raw).forEach(k => {
+            const cleanKey = k.startsWith('hc_') ? k.slice(3) : k;
+            if (cleanKey.startsWith('name_') || cleanKey.startsWith('sal_') || cleanKey.startsWith('allow_') || cleanKey.startsWith('att_')) {
+              let val = raw[k];
+              if (cleanKey.startsWith('att_') && typeof val === 'string') {
+                try { val = JSON.parse(val); } catch (_) {}
+              }
+              imported[cleanKey] = val;
+            }
+          });
+
+          if (!imported.empIds || imported.empIds.length === 0) {
+            throw new Error("Không tìm thấy dữ liệu Chấm Công Hành Chính trong file này!");
+          }
+
+          showToast("Đang nạp & đồng bộ lên mạng...");
+          userData = imported;
+          renderEmpList();
+          await saveUserWorkData();
+          showToast(`Đã khôi phục thành công ${imported.empIds.length} nhân viên!`);
+        } catch (err) {
+          showToast("Lỗi file: " + err.message);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+
   </script>
 </body>
 </html>
