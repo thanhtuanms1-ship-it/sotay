@@ -909,7 +909,7 @@
         <div style="color:var(--success); font-size:14px; margin-top:2px;"><b>💰 Thực nhận: ${total.toLocaleString('vi-VN')} VND</b></div>
       `;
     }
-                  // Bộ khôi phục vạn năng: Tự động tìm dữ liệu dù bị lồng nhiều lớp hay đổi tên khóa
+          // Bộ khôi phục vạn năng: Chấp nhận cả dấu gạch ngang (-id-), gạch dưới (_) và mọi phiên bản cũ
     function importOldData(event) {
       const file = event.target.files[0];
       if (!file || !viewingUser) return;
@@ -924,7 +924,7 @@
         try {
           let raw = JSON.parse(e.target.result);
 
-          // 1. Tự động bóc các lớp bọc ngoài (kể cả khi lồng 2-3 lớp)
+          // 1. Tự động bóc các lớp bọc ngoài nếu có
           for (let i = 0; i < 3; i++) {
             if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
               const keys = Object.keys(raw);
@@ -943,8 +943,8 @@
           const imported = {};
           const foundIds = new Set();
 
-          // 2. Dò tìm danh sách ID hoặc tên nhân viên
-          let rawList = raw.hc_empIds || raw.empIds || raw.hc_emps || raw.emps || raw.employees || raw.list;
+          // 2. Dò tìm danh sách ID hoặc tên nhân viên ở mọi biến thể đặt tên
+          let rawList = raw['emp-ids'] || raw.empIds || raw.hc_empIds || raw['hc-emp-ids'] || raw.emps || raw.hc_emps;
           if (typeof rawList === 'string') {
             try { rawList = JSON.parse(rawList); } catch (_) {}
           }
@@ -965,15 +965,18 @@
             });
           }
 
-          // 3. Quét tất cả khóa có chứa name_, sal_, allow_, att_ ở bất kỳ tiền tố nào
+          // 3. Quét tất cả khóa dạng "att-id-1-12-2026", "name-id-1", "hc_att_1_12_2026"...
           Object.keys(raw).forEach(k => {
-            const match = k.match(/(?:^|_)(name|sal|allow|att)_(\d+)(.*)$/);
+            const match = k.match(/(?:^|[_-])(name|sal|allow|att)(?:[_-]id)?[_-](\d+)(.*)$/);
             if (match) {
+              const type = match[1];
               const id = Number(match[2]);
+              const tail = match[3].replace(/-/g, '_'); // Đổi toàn bộ dấu "-" phía sau thành "_"
               foundIds.add(id);
-              const cleanKey = `${match[1]}_${id}${match[3]}`;
+
+              const cleanKey = `${type}_${id}${tail}`;
               let val = raw[k];
-              if (match[1] === 'att' && typeof val === 'string') {
+              if (type === 'att' && typeof val === 'string') {
                 try { val = JSON.parse(val); } catch (_) {}
               }
               imported[cleanKey] = val;
@@ -983,8 +986,7 @@
           imported.empIds = Array.from(foundIds).sort((a, b) => a - b);
 
           if (imported.empIds.length === 0) {
-            const sample = JSON.stringify(raw).slice(0, 250);
-            alert("⚠️ File có cấu trúc mới chưa khớp!\nNội dung đầu file của bạn là:\n" + sample);
+            alert("⚠️ Không tìm thấy dữ liệu nhân viên trong file này!");
             event.target.value = '';
             return;
           }
@@ -1001,6 +1003,7 @@
       };
       reader.readAsText(file);
     }
+
 
 
   </script>
