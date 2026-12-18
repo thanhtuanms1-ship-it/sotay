@@ -909,7 +909,7 @@
         <div style="color:var(--success); font-size:14px; margin-top:2px;"><b>💰 Thực nhận: ${total.toLocaleString('vi-VN')} VND</b></div>
       `;
     }
-               // Bộ khôi phục thông minh: Tự động nhận diện mọi định dạng file sao lưu trang cũ
+                  // Bộ khôi phục vạn năng: Tự động tìm dữ liệu dù bị lồng nhiều lớp hay đổi tên khóa
     function importOldData(event) {
       const file = event.target.files[0];
       if (!file || !viewingUser) return;
@@ -924,17 +924,27 @@
         try {
           let raw = JSON.parse(e.target.result);
 
-          // 1. Tự động bóc các lớp bọc ngoài (djm_backup, data, backup...) nếu có
-          if (raw && typeof raw === 'object') {
-            if (raw.djm_backup) raw = typeof raw.djm_backup === 'string' ? JSON.parse(raw.djm_backup) : raw.djm_backup;
-            else if (raw.data && typeof raw.data === 'object' && !raw.empIds && !raw.hc_empIds) raw = raw.data;
+          // 1. Tự động bóc các lớp bọc ngoài (kể cả khi lồng 2-3 lớp)
+          for (let i = 0; i < 3; i++) {
+            if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+              const keys = Object.keys(raw);
+              if (keys.length === 1 && typeof raw[keys[0]] === 'object' && raw[keys[0]] !== null) {
+                raw = raw[keys[0]];
+              } else if (raw.djm_backup) {
+                raw = typeof raw.djm_backup === 'string' ? JSON.parse(raw.djm_backup) : raw.djm_backup;
+              } else if (raw.data && typeof raw.data === 'object') {
+                raw = raw.data;
+              } else {
+                break;
+              }
+            }
           }
 
           const imported = {};
           const foundIds = new Set();
 
-          // 2. Dò tìm danh sách ID hoặc mảng tên nhân viên từ nhiều kiểu đặt tên cũ
-          let rawList = raw.hc_empIds || raw.empIds || raw.hc_emps || raw.emps || raw.employees;
+          // 2. Dò tìm danh sách ID hoặc tên nhân viên
+          let rawList = raw.hc_empIds || raw.empIds || raw.hc_emps || raw.emps || raw.employees || raw.list;
           if (typeof rawList === 'string') {
             try { rawList = JSON.parse(rawList); } catch (_) {}
           }
@@ -955,13 +965,13 @@
             });
           }
 
-          // 3. Quét toàn bộ các khóa có tiền tố hc_ hoặc không tiền tố, tự rút trích ID nếu thiếu
+          // 3. Quét tất cả khóa có chứa name_, sal_, allow_, att_ ở bất kỳ tiền tố nào
           Object.keys(raw).forEach(k => {
-            const cleanKey = k.replace(/^(hc_|cc_|chamcong_)/, '');
-            const match = cleanKey.match(/^(name|sal|allow|att)_(\d+)/);
+            const match = k.match(/(?:^|_)(name|sal|allow|att)_(\d+)(.*)$/);
             if (match) {
               const id = Number(match[2]);
               foundIds.add(id);
+              const cleanKey = `${match[1]}_${id}${match[3]}`;
               let val = raw[k];
               if (match[1] === 'att' && typeof val === 'string') {
                 try { val = JSON.parse(val); } catch (_) {}
@@ -973,8 +983,8 @@
           imported.empIds = Array.from(foundIds).sort((a, b) => a - b);
 
           if (imported.empIds.length === 0) {
-            const sampleKeys = Object.keys(raw).slice(0, 8).join(', ');
-            alert("⚠️ Không nhận diện được cấu trúc file.\nCác khóa đang có trong file của bạn là:\n" + (sampleKeys || "File trống"));
+            const sample = JSON.stringify(raw).slice(0, 250);
+            alert("⚠️ File có cấu trúc mới chưa khớp!\nNội dung đầu file của bạn là:\n" + sample);
             event.target.value = '';
             return;
           }
@@ -985,12 +995,13 @@
           await saveUserWorkData();
           showToast(`Đã khôi phục thành công ${imported.empIds.length} nhân viên!`);
         } catch (err) {
-          alert("Lỗi đọc file JSON: " + err.message);
+          alert("Lỗi đọc file: " + err.message);
         }
         event.target.value = '';
       };
       reader.readAsText(file);
     }
+
 
   </script>
 </body>
