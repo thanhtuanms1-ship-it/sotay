@@ -909,7 +909,7 @@
         <div style="color:var(--success); font-size:14px; margin-top:2px;"><b>💰 Thực nhận: ${total.toLocaleString('vi-VN')} VND</b></div>
       `;
     }
-          // Bộ khôi phục & Soi chính xác cấu trúc tên nhân viên trong file cũ
+            // Bộ khôi phục & Soi chính xác cấu trúc tên nhân viên trong file cũ
     function importOldData(event) {
       const file = event.target.files[0];
       if (!file || !viewingUser) return;
@@ -928,9 +928,7 @@
             }
           }
 
-          // Lọc ra tất cả các khóa KHÔNG PHẢI là bảng công (att) để xem tên nằm ở đâu
-          const nonAttData = {};
-                  // Bỏ qua cả bảng công (att) và chi tiêu (expense) để soi đúng phần tên nhân viên
+          // Bỏ qua bảng công (att) và chi tiêu (expense) để soi đúng phần tên nhân viên
           const nonAttData = {};
           Object.keys(raw).forEach(k => {
             const low = k.toLowerCase();
@@ -974,7 +972,7 @@
       };
       reader.readAsText(file);
     }
-
   </script>
 </body>
 </html>
+
