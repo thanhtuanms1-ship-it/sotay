@@ -909,7 +909,7 @@
         <div style="color:var(--success); font-size:14px; margin-top:2px;"><b>💰 Thực nhận: ${total.toLocaleString('vi-VN')} VND</b></div>
       `;
     }
-           // Nạp dữ liệu chuẩn xác từ file sao lưu trang cũ (tự động bóc lớp djm_backup & tiền tố hc_)
+               // Bộ khôi phục thông minh: Tự động nhận diện mọi định dạng file sao lưu trang cũ
     function importOldData(event) {
       const file = event.target.files[0];
       if (!file || !viewingUser) return;
@@ -924,32 +924,59 @@
         try {
           let raw = JSON.parse(e.target.result);
 
-          // 1. Tự động bóc lớp vỏ "djm_backup" của trang cũ nếu có
-          if (raw && raw.djm_backup) {
-            raw = typeof raw.djm_backup === 'string' ? JSON.parse(raw.djm_backup) : raw.djm_backup;
+          // 1. Tự động bóc các lớp bọc ngoài (djm_backup, data, backup...) nếu có
+          if (raw && typeof raw === 'object') {
+            if (raw.djm_backup) raw = typeof raw.djm_backup === 'string' ? JSON.parse(raw.djm_backup) : raw.djm_backup;
+            else if (raw.data && typeof raw.data === 'object' && !raw.empIds && !raw.hc_empIds) raw = raw.data;
           }
 
           const imported = {};
+          const foundIds = new Set();
 
-          // 2. Lấy danh sách ID nhân viên (hỗ trợ cả "hc_empIds" lẫn "empIds")
-          let ids = raw.hc_empIds || raw.empIds;
-          if (typeof ids === 'string') ids = JSON.parse(ids);
-          if (Array.isArray(ids)) imported.empIds = ids;
+          // 2. Dò tìm danh sách ID hoặc mảng tên nhân viên từ nhiều kiểu đặt tên cũ
+          let rawList = raw.hc_empIds || raw.empIds || raw.hc_emps || raw.emps || raw.employees;
+          if (typeof rawList === 'string') {
+            try { rawList = JSON.parse(rawList); } catch (_) {}
+          }
 
-          // 3. Quét toàn bộ dữ liệu của từng nhân viên và cắt bỏ tiền tố "hc_"
+          if (Array.isArray(rawList)) {
+            rawList.forEach((item, idx) => {
+              if (typeof item === 'number') foundIds.add(item);
+              else if (typeof item === 'string' && !isNaN(item)) foundIds.add(Number(item));
+              else if (typeof item === 'string') {
+                const id = idx + 1;
+                foundIds.add(id);
+                imported[`name_${id}`] = item;
+              } else if (item && typeof item === 'object') {
+                const id = Number(item.id) || (idx + 1);
+                foundIds.add(id);
+                if (item.name) imported[`name_${id}`] = item.name;
+              }
+            });
+          }
+
+          // 3. Quét toàn bộ các khóa có tiền tố hc_ hoặc không tiền tố, tự rút trích ID nếu thiếu
           Object.keys(raw).forEach(k => {
-            const cleanKey = k.startsWith('hc_') ? k.slice(3) : k;
-            if (cleanKey.startsWith('name_') || cleanKey.startsWith('sal_') || cleanKey.startsWith('allow_') || cleanKey.startsWith('att_')) {
+            const cleanKey = k.replace(/^(hc_|cc_|chamcong_)/, '');
+            const match = cleanKey.match(/^(name|sal|allow|att)_(\d+)/);
+            if (match) {
+              const id = Number(match[2]);
+              foundIds.add(id);
               let val = raw[k];
-              if (cleanKey.startsWith('att_') && typeof val === 'string') {
+              if (match[1] === 'att' && typeof val === 'string') {
                 try { val = JSON.parse(val); } catch (_) {}
               }
               imported[cleanKey] = val;
             }
           });
 
-          if (!imported.empIds || imported.empIds.length === 0) {
-            throw new Error("Không tìm thấy dữ liệu Chấm Công Hành Chính trong file này!");
+          imported.empIds = Array.from(foundIds).sort((a, b) => a - b);
+
+          if (imported.empIds.length === 0) {
+            const sampleKeys = Object.keys(raw).slice(0, 8).join(', ');
+            alert("⚠️ Không nhận diện được cấu trúc file.\nCác khóa đang có trong file của bạn là:\n" + (sampleKeys || "File trống"));
+            event.target.value = '';
+            return;
           }
 
           showToast("Đang nạp & đồng bộ lên mạng...");
@@ -958,13 +985,12 @@
           await saveUserWorkData();
           showToast(`Đã khôi phục thành công ${imported.empIds.length} nhân viên!`);
         } catch (err) {
-          showToast("Lỗi file: " + err.message);
+          alert("Lỗi đọc file JSON: " + err.message);
         }
         event.target.value = '';
       };
       reader.readAsText(file);
     }
-
 
   </script>
 </body>
