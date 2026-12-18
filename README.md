@@ -909,7 +909,7 @@
         <div style="color:var(--success); font-size:14px; margin-top:2px;"><b>💰 Thực nhận: ${total.toLocaleString('vi-VN')} VND</b></div>
       `;
     }
-          // Bộ khôi phục vạn năng: Chấp nhận cả dấu gạch ngang (-id-), gạch dưới (_) và mọi phiên bản cũ
+              // Bộ khôi phục vạn năng: Lấy đầy đủ Họ Tên thật & Dữ liệu chấm công từ mọi định dạng file cũ
     function importOldData(event) {
       const file = event.target.files[0];
       if (!file || !viewingUser) return;
@@ -943,35 +943,36 @@
           const imported = {};
           const foundIds = new Set();
 
-          // 2. Dò tìm danh sách ID hoặc tên nhân viên ở mọi biến thể đặt tên
-          let rawList = raw['emp-ids'] || raw.empIds || raw.hc_empIds || raw['hc-emp-ids'] || raw.emps || raw.hc_emps;
-          if (typeof rawList === 'string') {
-            try { rawList = JSON.parse(rawList); } catch (_) {}
-          }
-
-          if (Array.isArray(rawList)) {
-            rawList.forEach((item, idx) => {
-              if (typeof item === 'number') foundIds.add(item);
-              else if (typeof item === 'string' && !isNaN(item)) foundIds.add(Number(item));
-              else if (typeof item === 'string') {
-                const id = idx + 1;
-                foundIds.add(id);
-                imported[`name_${id}`] = item;
-              } else if (item && typeof item === 'object') {
-                const id = Number(item.id) || (idx + 1);
-                foundIds.add(id);
-                if (item.name) imported[`name_${id}`] = item.name;
-              }
-            });
-          }
-
-          // 3. Quét tất cả khóa dạng "att-id-1-12-2026", "name-id-1", "hc_att_1_12_2026"...
+          // 2. Quét tất cả các khóa có giá trị là mảng JSON (chứa danh sách {id, name} hoặc tên nhân viên)
           Object.keys(raw).forEach(k => {
-            const match = k.match(/(?:^|[_-])(name|sal|allow|att)(?:[_-]id)?[_-](\d+)(.*)$/);
+            if (/att|sal|allow/i.test(k)) return;
+            let val = raw[k];
+            if (typeof val === 'string' && (val.trim().startsWith('[') || val.trim().startsWith('{'))) {
+              try { val = JSON.parse(val); } catch (_) {}
+            }
+            if (Array.isArray(val)) {
+              val.forEach((item, idx) => {
+                if (item && typeof item === 'object' && (item.name || item.ten || item.fullname)) {
+                  const id = Number(item.id) || (idx + 1);
+                  foundIds.add(id);
+                  imported[`name_${id}`] = item.name || item.ten || item.fullname;
+                } else if (typeof item === 'string' && isNaN(item) && item.trim().length > 0) {
+                  const id = idx + 1;
+                  foundIds.add(id);
+                  imported[`name_${id}`] = item.trim();
+                }
+              });
+            }
+          });
+
+          // 3. Quét tất cả khóa dạng "att-id-1-12-2026", "name-id-1", "ten-id-1", "nv-id-1"...
+          Object.keys(raw).forEach(k => {
+            const match = k.match(/(?:^|[_-])(name|ten|nv|sal|allow|att)(?:[_-]id)?[_-](\d+)(.*)$/i);
             if (match) {
-              const type = match[1];
+              let type = match[1].toLowerCase();
+              if (type === 'ten' || type === 'nv') type = 'name';
               const id = Number(match[2]);
-              const tail = match[3].replace(/-/g, '_'); // Đổi toàn bộ dấu "-" phía sau thành "_"
+              const tail = match[3].replace(/-/g, '_');
               foundIds.add(id);
 
               const cleanKey = `${type}_${id}${tail}`;
@@ -991,6 +992,13 @@
             return;
           }
 
+          // Kiểm tra nếu vẫn chưa lấy được tên thật nào thì liệt kê các khóa không phải att/sal/allow để đối chiếu
+          const hasRealName = imported.empIds.some(id => imported[`name_${id}`]);
+          if (!hasRealName) {
+            const otherKeys = Object.keys(raw).filter(k => !/(att|sal|allow)/i.test(k));
+            alert("⚠️ Đã lấy được bảng công nhưng file cũ lưu tên ở khóa khác.\nCác khóa còn lại trong file là:\n" + (otherKeys.join(', ') || "Không có"));
+          }
+
           showToast("Đang nạp & đồng bộ lên mạng...");
           userData = imported;
           renderEmpList();
@@ -1003,8 +1011,6 @@
       };
       reader.readAsText(file);
     }
-
-
 
   </script>
 </body>
