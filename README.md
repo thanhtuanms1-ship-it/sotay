@@ -217,7 +217,7 @@
       <div style="text-align: center; margin-bottom: 18px;">
         <div style="font-size: 34px; margin-bottom: 6px;">💼</div>
         <h1 style="font-size: 20px; color: var(--primary);">Chấm Công Hành Chính</h1>
-        <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Hệ thống tính lương & đồng bộ trực tuyến DJ&M</p>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Sổ tay tính lương</p>
       </div>
 
       <div class="auth-tabs">
@@ -242,11 +242,11 @@
       <div id="form-reg" style="display: none; flex-direction: column; gap: 12px;">
         <div>
           <label>Tên tài khoản mới (viết liền không dấu):</label>
-          <input type="text" id="reg-user" placeholder="VD: tuan_ms1">
+          <input type="text" id="reg-user" placeholder="VD: abc_s1">
         </div>
         <div>
           <label>Họ tên hiển thị:</label>
-          <input type="text" id="reg-fullname" placeholder="VD: Võ Thanh Tuấn">
+          <input type="text" id="reg-fullname" placeholder="VD: Nguyễn Thị A">
         </div>
         <div>
           <label>Mật khẩu (tối thiểu 4 ký tự):</label>
