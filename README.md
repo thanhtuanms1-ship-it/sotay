@@ -206,6 +206,28 @@
     .modal-box { background: #fff; width: 100%; max-width: 380px; border-radius: 16px; padding: 20px; }
     #toast { position: fixed; top: 14px; left: 50%; transform: translate(-50%, -80px); background: #1e293b; color: #fff; padding: 9px 16px; border-radius: 24px; font-size: 13px; z-index: 200; white-space: nowrap; transition: transform 0.25s; }
     #toast.show { transform: translate(-50%, 0); }
+        /* Thanh trò chuyện chữ chạy (Ticker) */
+    .chat-ticker-bar {
+      background: #1e293b; color: #f8fafc; height: 34px;
+      display: flex; align-items: center; overflow: hidden;
+      border-bottom: 1px solid #334155; font-size: 12px;
+    }
+    .chat-btn-open {
+      background: var(--primary); color: #fff; border-radius: 0;
+      min-height: 34px; height: 34px; padding: 0 10px; font-size: 11px;
+      flex-shrink: 0; white-space: nowrap; z-index: 2;
+    }
+    .marquee-wrap { flex: 1; overflow: hidden; white-space: nowrap; position: relative; cursor: pointer; }
+    .marquee-text {
+      display: inline-block; padding-left: 100%;
+      animation: marqueeScroll 22s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-text { animation-play-state: paused; }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
   </style>
 </head>
 <body>
@@ -272,6 +294,13 @@
         <button type="button" class="btn-outline btn-sm" onclick="handleLogout()">Thoát</button>
       </div>
     </header>
+    <!-- THANH TRÒ CHUYỆN CHỮ CHẠY -->
+    <div class="chat-ticker-bar">
+      <button type="button" class="chat-btn-open" onclick="openChatModal()">💬 Nhắn tin</button>
+      <div class="marquee-wrap" onclick="openChatModal()">
+        <div class="marquee-text" id="chat-marquee">Chào mừng mọi người đến với kênh trao đổi chung DJ&M!</div>
+      </div>
+    </div>
 
     <div class="container">
       <!-- KHU VỰC DÀNH RIÊNG CHO ADMIN: CHỌN TÀI KHOẢN ĐỂ XEM -->
@@ -370,6 +399,22 @@
       </div>
     </div>
   </div>
+    <!-- MODAL GỬI TIN NHẮN & XEM LỊCH SỬ CHAT -->
+  <div id="chat-modal" class="modal-overlay" onclick="if(event.target===this) closeChatModal()">
+    <div class="modal-box anim-up" style="max-width: 420px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3 style="font-size: 16px; color: var(--primary);">💬 Bảng Tin Trò Chuyện Chung</h3>
+        <button type="button" id="btn-clear-chat" class="btn-danger" style="display: none;" onclick="clearAllChat()">Xóa hết</button>
+      </div>
+      <div id="chat-history" style="max-height: 220px; overflow-y: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 10px; font-size: 13px; display: flex; flex-direction: column; gap: 6px;"></div>
+      <div style="display: flex; gap: 6px;">
+        <input type="text" id="chat-input" placeholder="Nhập lời nhắn gửi mọi người..." onkeyup="if(event.key==='Enter') sendChatMsg()">
+        <button type="button" class="btn-primary" style="width: auto; padding: 0 16px;" onclick="sendChatMsg()">Gửi</button>
+      </div>
+      <button type="button" class="btn-outline" style="width: 100%; margin-top: 8px; min-height: 36px;" onclick="closeChatModal()">Đóng</button>
+    </div>
+  </div>
+
   <script>
     // Khóa zoom tuyệt đối trên điện thoại
     document.addEventListener('gesturestart', e => e.preventDefault());
@@ -983,6 +1028,88 @@
       };
       reader.readAsText(file);
     }
+        // --- HỆ THỐNG TRÒ CHUYỆN CHỮ CHẠY TRỰC TUYẾN ---
+    let chatList = [];
+
+    async function loadChatMessages() {
+      try {
+        const res = await fetch(`${DB_ROOT}/chat.json?t=${Date.now()}`);
+        if (!res.ok) return;
+        const data = (await res.json()) || {};
+        chatList = Object.values(data).slice(-15); // Giữ 15 tin mới nhất
+
+        const marqueeEl = document.getElementById('chat-marquee');
+        if (chatList.length === 0) {
+          marqueeEl.textContent = "Chưa có tin nhắn mới — Bấm 'Nhắn tin' để trò chuyện cùng mọi người!";
+        } else {
+          marqueeEl.textContent = chatList.map(m => `[${m.sender}]: ${m.text}`).join("     ✦     ");
+        }
+        renderChatHistory();
+      } catch (_) {}
+    }
+
+    // Tự động tải tin nhắn mỗi 6 giây
+    setInterval(() => { if (loggedInUser) loadChatMessages(); }, 6000);
+
+    function openChatModal() {
+      document.getElementById('chat-modal').style.display = 'flex';
+      document.getElementById('btn-clear-chat').style.display = isSuperAdmin ? 'inline-flex' : 'none';
+      loadChatMessages();
+      setTimeout(() => document.getElementById('chat-input').focus(), 100);
+    }
+
+    function closeChatModal() {
+      document.getElementById('chat-modal').style.display = 'none';
+    }
+
+    function renderChatHistory() {
+      const box = document.getElementById('chat-history');
+      if (!box) return;
+      if (chatList.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px;">Chưa có tin nhắn nào.</div>`;
+        return;
+      }
+      box.innerHTML = chatList.map(m => `
+        <div style="background:#fff; padding:6px 10px; border-radius:8px; border:1px solid #e2e8f0;">
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:2px;">
+            <b style="color:var(--primary);">${m.sender}</b>
+            <span>${m.time || ''}</span>
+          </div>
+          <div style="color:var(--text); word-break:break-word;">${m.text}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMsg() {
+      const inp = document.getElementById('chat-input');
+      const text = inp.value.trim();
+      if (!text || !loggedInUser) return;
+
+      const senderName = isSuperAdmin ? "👑 Admin" : (allUsers[loggedInUser]?.fullname || loggedInUser);
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} ${now.getDate()}/${now.getMonth()+1}`;
+
+      inp.value = '';
+      try {
+        await fetch(`${DB_ROOT}/chat.json`, {
+          method: 'POST',
+          body: JSON.stringify({ sender: senderName, text, time: timeStr })
+        });
+        await loadChatMessages();
+      } catch (e) {
+        showToast("Lỗi gửi tin nhắn!");
+      }
+    }
+
+    async function clearAllChat() {
+      if (!isSuperAdmin || !confirm("Xóa toàn bộ tin nhắn trên bảng tin?")) return;
+      await fetch(`${DB_ROOT}/chat.json`, { method: 'DELETE' });
+      chatList = [];
+      loadChatMessages();
+      showToast("Đã dọn sạch bảng tin!");
+    }
+
   </script>
 </body>
 </html>
