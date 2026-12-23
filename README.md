@@ -123,10 +123,11 @@
     }
         .cfg-grid {
       display: grid;
-      grid-template-columns: 98px 56px 1.2fr 0.8fr;
-      gap: 5px;
+      grid-template-columns: 92px 52px 1fr 0.85fr 0.85fr;
+      gap: 4px;
       margin-bottom: 6px;
     }
+
     .entry-box {
       background: #f8fafc;
       padding: 6px;
@@ -314,13 +315,15 @@
           <b id="cur-emp-name" style="color: var(--primary); font-size: 15px;"></b>
         </div>
 
-               <!-- Hàng 1: Cấu hình Tháng, Năm, Lương CB, Trợ cấp -->
+             <!-- Hàng 1: Cấu hình Tháng, Năm, Lương CB, Trợ cấp, Tiền ăn -->
         <div class="cfg-grid">
           <div><label>Tháng</label><select id="sel-m" onchange="initSheet(true)"></select></div>
           <div><label>Năm</label><input type="number" id="inp-y" onchange="initSheet(true)"></div>
           <div><label>Lương CB</label><input type="number" id="inp-sal" oninput="saveEmpCfg()"></div>
           <div><label>Trợ cấp</label><input type="number" id="inp-allow" oninput="saveEmpCfg()"></div>
+          <div><label>Tiền ăn</label><input type="number" id="inp-meal" placeholder="0" oninput="saveEmpMeal()"></div>
         </div>
+
 
         <!-- Hàng 2: Nhập Ngày, Giờ, Ghi chú & Nút Lưu trên cùng 1 hàng -->
         <div class="entry-box">
@@ -637,55 +640,41 @@
       } catch (e) { showToast("Lỗi đổi mật khẩu!"); }
     }
     // --- QUẢN LÝ NHÂN VIÊN & TÍNH LƯƠNG (GIỮ NGUYÊN 100% CÔNG THỨC GỐC) ---
+    // 1. Tính nhanh tổng lương tháng (dùng Tiền ăn nhập tay)
     function getQuickSalaryForMonth(id, m, y) {
       const attKey = `att_${id}_${m}_${y}`;
       const data = userData[attKey];
-      if (!data) return 0;
+      const manualMeal = parseFloat(userData[`meal_${id}_${m}_${y}`]) || 0;
+      if (!data && manualMeal === 0) return 0;
 
       const sal = parseFloat(userData[`sal_${id}`]) || 6000000;
       const allow = parseFloat(userData[`allow_${id}`]) || 500000;
-      let tc = 0, tcn = 0, tt1 = 0, tt2 = 0, totalMeal = 0, hasData = false;
+      let tc = 0, tcn = 0, tt1 = 0, tt2 = 0, hasData = false;
       const totalDays = new Date(y, m, 0).getDate();
-      const weekGroups = {};
 
-      for (let d = 1; d <= totalDays; d++) {
-        const dayData = data[d];
-        const h = dayData ? (typeof dayData === 'object' ? parseFloat(dayData.hrs) : parseFloat(dayData)) : 0;
-        if (h > 0) {
-          hasData = true;
-          const w = new Date(y, m - 1, d).getDay();
-          if (w === 0) { tcn += h; }
-          else {
-            tc += h <= 8 ? Math.round((h / 8) * 100) / 100 : 1;
-            if (h > 8) {
-              const ot = h - 8;
-              if (ot <= 4) tt1 += ot; else { tt1 += 4; tt2 += (ot - 4); }
+      if (data) {
+        for (let d = 1; d <= totalDays; d++) {
+          const dayData = data[d];
+          const h = dayData ? (typeof dayData === 'object' ? parseFloat(dayData.hrs) : parseFloat(dayData)) : 0;
+          if (h > 0) {
+            hasData = true;
+            const w = new Date(y, m - 1, d).getDay();
+            if (w === 0) { tcn += h; }
+            else {
+              tc += h <= 8 ? Math.round((h / 8) * 100) / 100 : 1;
+              if (h > 8) {
+                const ot = h - 8;
+                if (ot <= 4) tt1 += ot; else { tt1 += 4; tt2 += (ot - 4); }
+              }
             }
-            if (h >= 12) totalMeal += 12000;
-            const dateObj = new Date(y, m - 1, d), dayOfWeek = dateObj.getDay();
-            const currentMonday = new Date(dateObj);
-            currentMonday.setDate(dateObj.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
-            const weekKey = currentMonday.toDateString();
-            if (!weekGroups[weekKey]) weekGroups[weekKey] = [];
-            weekGroups[weekKey].push({ ot: h > 8 ? (h - 8) : 0 });
           }
         }
       }
 
-      if (!hasData) return 0;
-      for (const key in weekGroups) {
-        let over6Count = 0;
-        weekGroups[key].forEach(item => { if (item && item.ot > 6) over6Count++; });
-        if (over6Count === 2) totalMeal += 20000;
-        else if (over6Count === 3) totalMeal += 50000;
-        else if (over6Count === 4) totalMeal += 90000;
-        else if (over6Count === 5) totalMeal += 140000;
-        else if (over6Count >= 6) totalMeal += 200000;
-      }
-
+      if (!hasData && manualMeal === 0) return 0;
       tc = Math.round(tc * 100) / 100;
       const dp = sal / 26, hp = dp / 8, bh = sal * 0.105, cd = 37000;
-      return Math.round((tc * dp) + (tcn * hp * 2) + (tt1 * hp * 1.5) + (tt2 * hp * 1.85) + allow + totalMeal - bh - cd);
+      return Math.round((tc * dp) + (tcn * hp * 2) + (tt1 * hp * 1.5) + (tt2 * hp * 1.85) + allow + manualMeal - bh - cd);
     }
 
     function renderEmpList() {
@@ -759,7 +748,7 @@
       renderEmpList();
     }
 
-    async function saveEmpCfg() {
+        async function saveEmpCfg() {
       if (!curEmpId) return;
       userData[`sal_${curEmpId}`] = document.getElementById('inp-sal').value;
       userData[`allow_${curEmpId}`] = document.getElementById('inp-allow').value;
@@ -767,9 +756,21 @@
       await saveUserWorkData();
     }
 
+    // Lưu tiền ăn nhập tay riêng cho từng tháng của nhân viên
+    async function saveEmpMeal() {
+      if (!curEmpId) return;
+      const m = document.getElementById('sel-m').value;
+      const y = document.getElementById('inp-y').value;
+      userData[`meal_${curEmpId}_${m}_${y}`] = document.getElementById('inp-meal').value;
+      calcSheet();
+      await saveUserWorkData();
+    }
+
+
     function initSheet(isMonthChange) {
       const m = parseInt(document.getElementById('sel-m').value);
       const y = parseInt(document.getElementById('inp-y').value) || curY;
+      document.getElementById('inp-meal').value = userData[`meal_${curEmpId}_${m}_${y}`] || "";
       const totalDays = new Date(y, m, 0).getDate();
       const tbody = document.getElementById('att-tbody');
       const selDay = document.getElementById('sel-day');
@@ -861,54 +862,35 @@
       showToast(`Đã lưu ngày ${d}/${m}!`);
     }
 
+       // 2. Tính tổng kết bảng lương tháng đang mở (dùng Tiền ăn nhập tay)
     function calcSheet() {
       const m = parseInt(document.getElementById('sel-m').value);
       const y = parseInt(document.getElementById('inp-y').value) || curY;
       const totalDays = new Date(y, m, 0).getDate();
       const sal = parseFloat(document.getElementById('inp-sal').value) || 0;
       const allow = parseFloat(document.getElementById('inp-allow').value) || 0;
+      const manualMeal = parseFloat(document.getElementById('inp-meal').value) || 0;
 
-      let tc = 0, tcn = 0, tt1 = 0, tt2 = 0, totalMeal = 0;
-      const weekGroups = {};
+      let tc = 0, tcn = 0, tt1 = 0, tt2 = 0;
 
       for (let d = 1; d <= totalDays; d++) {
-        const h = parseFloat(document.getElementById(`h-${d}`).textContent) || 0;
         tc += parseFloat(document.getElementById(`c-${d}`).textContent) || 0;
         tcn += parseFloat(document.getElementById(`cn-${d}`).textContent) || 0;
         tt1 += parseFloat(document.getElementById(`t1-${d}`).textContent) || 0;
         tt2 += parseFloat(document.getElementById(`t2-${d}`).textContent) || 0;
-
-        if (h > 0 && !isSunMap[d]) {
-          if (h >= 12) totalMeal += 12000;
-          const dateObj = new Date(y, m - 1, d), dayOfWeek = dateObj.getDay();
-          const currentMonday = new Date(dateObj);
-          currentMonday.setDate(dateObj.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
-          const weekKey = currentMonday.toDateString();
-          if (!weekGroups[weekKey]) weekGroups[weekKey] = [];
-          weekGroups[weekKey].push({ ot: h > 8 ? (h - 8) : 0 });
-        }
-      }
-
-      for (const key in weekGroups) {
-        let over6Count = 0;
-        weekGroups[key].forEach(item => { if (item && item.ot > 6) over6Count++; });
-        if (over6Count === 2) totalMeal += 20000;
-        else if (over6Count === 3) totalMeal += 50000;
-        else if (over6Count === 4) totalMeal += 90000;
-        else if (over6Count === 5) totalMeal += 140000;
-        else if (over6Count >= 6) totalMeal += 200000;
       }
 
       tc = Math.round(tc * 100) / 100;
       const dp = sal / 26, hp = dp / 8, bh = sal * 0.105, cd = 37000;
-      const total = Math.round((tc * dp) + (tcn * hp * 2) + (tt1 * hp * 1.5) + (tt2 * hp * 1.85) + allow + totalMeal - bh - cd);
+      const total = Math.round((tc * dp) + (tcn * hp * 2) + (tt1 * hp * 1.5) + (tt2 * hp * 1.85) + allow + manualMeal - bh - cd);
 
       document.getElementById('out-summary').innerHTML = `
         <div><b>Công:</b> ${tc} | <b>TC1.5:</b> ${tt1}h | <b>TC1.85:</b> ${tt2}h | <b>CN:</b> ${tcn}h</div>
-        <div style="color:#d97706;"><b>Tiền ăn:</b> +${totalMeal.toLocaleString('vi-VN')}đ | <span style="color:#dc2626;"><b>BH+CĐ:</b> -${(Math.round(bh) + cd).toLocaleString('vi-VN')}đ</span></div>
+        <div style="color:#d97706;"><b>Tiền ăn:</b> +${manualMeal.toLocaleString('vi-VN')}đ | <span style="color:#dc2626;"><b>BH+CĐ:</b> -${(Math.round(bh) + cd).toLocaleString('vi-VN')}đ</span></div>
         <div style="color:var(--success); font-size:14px; margin-top:2px;"><b>💰 Thực nhận: ${total.toLocaleString('vi-VN')} VND</b></div>
       `;
     }
+
                 // Bộ khôi phục chuẩn xác 100%: Lấy đầy đủ Tên (n-1, name-id-1...), Lương, Trợ cấp & Bảng công
     function importOldData(event) {
       const file = event.target.files[0];
